@@ -43,6 +43,8 @@ Steps for a task you already have.
 
 - [How to run a check in your project](how-to/run-a-check-in-your-project.md)
   — copy a skill's script into a project, run it, and read the result.
+- [How to make a check run before every push](how-to/make-a-check-run-before-every-push.md)
+  — ask your agent to wire a check into a pre-push hook, then confirm yourself that it blocks.
 
 ## Reference
 
