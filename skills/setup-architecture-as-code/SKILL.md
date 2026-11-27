@@ -365,7 +365,9 @@ architecture/
 │   └── _styles.dsl     # Unified element/relationship styles
 ├── docs -> ../docs     # Symlink (enables !adrs and !docs directives)
 ├── README.md           # This file
-└── diagrams/           # Generated exports (optional, gitignored)
+├── diagrams/           # Generated exports (optional, gitignored)
+├── .structurizr/       # Viewer state written by `just view-architecture` (gitignored)
+└── workspace.json      # Viewer state written by `just view-architecture` (gitignored)
 ```
 
 The `docs` symlink allows workspace files to use `!adrs docs/adr` and `!docs docs/architecture` — Structurizr requires these paths to be within or below the DSL file's directory.
@@ -376,20 +378,21 @@ The `docs` symlink allows workspace files to use `!adrs docs/adr` and `!docs doc
 
 ```bash
 # Start the local viewer (replaces Structurizr Lite)
-make view-architecture
-# or (mount the project root, not just architecture/, so the docs symlink resolves):
-$RUNTIME run --rm -p 8080:8080 \
-  -v "$(pwd):/usr/local/structurizr" \
-  -e STRUCTURIZR_WORKSPACE_PATH=architecture \
+just view-architecture
+# or: architecture/ is the data directory, docs/ is mounted read-only where the docs symlink points,
+# and the port is published on loopback only, because the viewer has no authentication:
+$RUNTIME run --rm -p 127.0.0.1:8080:8080 \
+  -v "$(pwd)/architecture:/usr/local/structurizr" \
+  -v "$(pwd)/docs:/usr/local/docs:ro" \
   structurizr/structurizr:2026.09.19 local
 ```
 
-Then open http://localhost:8080
+Then open http://127.0.0.1:8080
 
 ### Validate the Model
 
 ```bash
-make validate-architecture
+just validate-architecture
 # or (mount the project root so !adrs/!docs symlinks resolve):
 $RUNTIME run --rm \
   -v "$(pwd):/work" \
@@ -399,7 +402,7 @@ $RUNTIME run --rm \
 ### Export Diagrams
 
 ```bash
-make export-architecture
+just export-architecture
 # or (mount the project root so !adrs/!docs symlinks resolve):
 $RUNTIME run --rm \
   -v "$(pwd):/work" \
@@ -417,8 +420,8 @@ $RUNTIME run --rm \
 ## Updating the Architecture
 
 1. **Edit** `workspace.dsl` with your changes
-2. **Validate**: `make validate-architecture`
-3. **Review**: `make view-architecture` to see visual changes
+2. **Validate**: `just validate-architecture`
+3. **Review**: `just view-architecture` to see visual changes
 4. **Document**: Create/update ADR if this is a significant decision
 5. **Commit**: Include DSL changes in your PR
 
@@ -437,68 +440,73 @@ Key ADRs:
 - [Structurizr Examples](https://structurizr.com/dsl) - DSL examples
 ```
 
-### Step 5: Add Makefile Targets
+### Step 5: Add `just` Recipes
 
-Add to project `Makefile`:
+Add to the project's `justfile` (create one if there is none). [`just`](https://just.systems) is a command
+runner, available from most package managers; `just --list` shows the recipes with their first comment line.
 
-```makefile
-# Architecture-as-Code targets
-.PHONY: validate-architecture inspect-architecture view-architecture export-architecture
+```just
+# Architecture-as-code (architecture/workspace.dsl), with Structurizr in a container.
+# The most native OCI runtime first: Apple `container` (needs `container system start` once per boot), then
+# wslc, podman, docker; override with CONTAINER_RUNTIME. Pin a dated tag: `latest` moves, and a newer release
+# can reject a model an older one accepted.
+structurizr := env("STRUCTURIZR_IMAGE", "structurizr/structurizr:2026.09.19")
+runtime := env("CONTAINER_RUNTIME", `for r in container wslc podman docker; do command -v $r >/dev/null 2>&1 && { echo $r; break; }; done`)
 
-# Most native OCI runtime first; override with CONTAINER_RUNTIME=podman etc.
-# Apple `container` needs `container system start` once per boot.
-CONTAINER_RUNTIME ?= $(shell for r in container wslc podman docker; do command -v $$r >/dev/null 2>&1 && { echo $$r; break; }; done)
-# Pin a dated tag: `latest` moves, and a newer release can reject a model an older one accepted.
-STRUCTURIZR_IMAGE ?= structurizr/structurizr:2026.09.19
-
+# The model parses. The project root is mounted so the docs symlink resolves.
 validate-architecture:
-	@echo "Validating architecture model..."
-	$(CONTAINER_RUNTIME) run --rm \
-		-v "$(PWD):/work" \
-		$(STRUCTURIZR_IMAGE) validate -w /work/architecture/workspace.dsl
+    {{runtime}} run --rm -v "{{justfile_directory()}}:/work" {{structurizr}} validate -w /work/architecture/workspace.dsl
 
+# Structurizr's inspection rules; the exit status is the number of violations.
 inspect-architecture:
-	@echo "Inspecting architecture model (Checkstyle-style rules)..."
-	$(CONTAINER_RUNTIME) run --rm \
-		-v "$(PWD):/work" \
-		$(STRUCTURIZR_IMAGE) inspect -w /work/architecture/workspace.dsl -s error,warning
+    {{runtime}} run --rm -v "{{justfile_directory()}}:/work" {{structurizr}} inspect -w /work/architecture/workspace.dsl -s error,warning
 
+# Loopback only, because the viewer has no authentication. architecture/ is the data directory, because
+# `local` reads workspace.dsl from its root; docs/ is mounted read-only one level up, where the
+# architecture/docs symlink points. The rest of the project (.git, CLAUDE.local.md) is not mounted.
+#
+# Browse the model on http://127.0.0.1:8080.
 view-architecture:
-	@echo "Starting Structurizr local viewer on http://localhost:8080..."
-	@echo "Press Ctrl+C to stop"
-	$(CONTAINER_RUNTIME) run --rm -p 8080:8080 \
-		-v "$(PWD):/usr/local/structurizr" \
-		-e STRUCTURIZR_WORKSPACE_PATH=architecture \
-		$(STRUCTURIZR_IMAGE) local
+    @echo "Structurizr on http://127.0.0.1:8080 (Ctrl+C to stop)"
+    {{runtime}} run --rm -p 127.0.0.1:8080:8080 -v "{{justfile_directory()}}/architecture:/usr/local/structurizr" -v "{{justfile_directory()}}/docs:/usr/local/docs:ro" {{structurizr}} local
 
+# PlantUML into architecture/diagrams/ (git-ignored).
 export-architecture:
-	@echo "Exporting architecture to PlantUML..."
-	$(CONTAINER_RUNTIME) run --rm \
-		-v "$(PWD):/work" \
-		$(STRUCTURIZR_IMAGE) export -w /work/architecture/workspace.dsl -format plantuml -output /work/architecture/diagrams/
+    {{runtime}} run --rm -v "{{justfile_directory()}}:/work" {{structurizr}} export -w /work/architecture/workspace.dsl -format plantuml -output /work/architecture/diagrams/
 
+# JSON into architecture/workspace.json, the file the viewer also writes (git-ignored).
 export-architecture-json:
-	@echo "Exporting architecture to JSON..."
-	$(CONTAINER_RUNTIME) run --rm \
-		-v "$(PWD):/work" \
-		$(STRUCTURIZR_IMAGE) export -w /work/architecture/workspace.dsl -format json
+    {{runtime}} run --rm -v "{{justfile_directory()}}:/work" {{structurizr}} export -w /work/architecture/workspace.dsl -format json
 ```
+
+Add the viewer's state, and the exports, to `.gitignore`: `architecture/.structurizr/`, `architecture/workspace.json`
+and `architecture/diagrams/`.
+
+> **Why `view-architecture` is shaped this way** (verified 2026-11-27 against `structurizr/structurizr:2026.09.19`
+> under Apple `container`). An earlier version of this recipe, then a Makefile target, mounted the project root with
+> `STRUCTURIZR_WORKSPACE_PATH=architecture` and published `-p 8080:8080`. Three things were wrong with it:
+> the viewer, which has no authentication, was reachable from the whole network; the mount exposed `.git` and
+> git-ignored files such as `CLAUDE.local.md` to it; and `local` still read the data directory's root, logged
+> `Creating workspace.dsl` and served a new, **empty** workspace instead of the model. With the recipe above,
+> the page answers on 127.0.0.1 and not on the LAN address, no blank workspace is created, and the
+> `workspace.json` the viewer writes holds the model with its ADRs and docs. It serves the one `workspace.dsl`
+> at the root of `architecture/`; a focused workspace beside it is validated, not viewed.
 
 ### Step 6: Validate and Commit
 
 ```bash
 # Validate the model
-make validate-architecture
+just validate-architecture
 # or manually (mount the project root so !adrs/!docs symlinks resolve):
 $RUNTIME run --rm -v "$(pwd):/work" \
   structurizr/structurizr:2026.09.19 validate -w /work/architecture/workspace.dsl
 
 # View to verify (optional)
-make view-architecture
+just view-architecture
 
 # Commit
 git add architecture/
-git add Makefile  # if updated
+git add justfile .gitignore
 git commit -m "docs: add architecture-as-code model (C4/Structurizr)"
 ```
 
@@ -509,21 +517,23 @@ This skill creates:
 - [ ] `architecture/docs` symlink to `../docs` (enables Structurizr documentation directives)
 - [ ] `architecture/shared/` directory (for shared DSL fragments like `_styles.dsl`)
 - [ ] `architecture/README.md` (architecture-as-code documentation)
-- [ ] Makefile targets (validate-architecture, view-architecture, export-architecture)
+- [ ] `justfile` recipes (validate-architecture, inspect-architecture, view-architecture, export-architecture,
+  export-architecture-json)
+- [ ] `.gitignore` entries for the viewer's state and the exports
 
 ## Validation
 
 ```bash
-# Verify workspace.dsl exists and is valid
-make validate-architecture
+# Verify workspace.dsl exists and is valid: exit status 0. It prints nothing of its own on success
+# (only the container runtime's progress lines); a parse error is printed with its line number.
+just validate-architecture
 
-# Expected output:
-# Validating architecture model...
-# workspace.dsl: OK
+# Structurizr's rules: the exit status is the number of violations, so 0 is clean
+just inspect-architecture
 
 # View the model
-make view-architecture
-# Open http://localhost:8080 and verify diagrams render correctly
+just view-architecture
+# Open http://127.0.0.1:8080 and verify diagrams render correctly
 ```
 
 ## Architecture-as-Code Best Practices
@@ -531,7 +541,7 @@ make view-architecture
 1. **Model is source of truth**: Diagrams are outputs, DSL is the source
 2. **Start simple**: Begin with System Context and Container views
 3. **Add components later**: Only add Component level when needed
-4. **Validate in CI**: Include `make validate-architecture` in CI pipeline
+4. **Validate in CI**: Include `just validate-architecture` in CI pipeline
 5. **Review in PRs**: Architecture changes should be code-reviewed
 6. **Keep descriptions short**: 1-2 sentences per element
 7. **Update with code**: Architecture should evolve with implementation

@@ -372,7 +372,7 @@ This project follows [AI-Assisted Project Orchestration patterns](https://github
 [ecosystem-specific lint/format commands]
 
 # Validate architecture model
-make validate-architecture
+just validate-architecture
 ```
 
 ## AI Collaboration Notes

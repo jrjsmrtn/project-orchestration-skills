@@ -25,6 +25,27 @@ During development the patch level is bumped per change (`0.1.x`).
 - `docs/how-to/run-a-check-in-your-project.md`: the first how-to guide. Copy a skill's script into a project, run it from the repository root, read the exit code (2 is a failure, not a pass), and wire it into a hook or CI. The example output was captured from a real run of `check-adrs.sh` on a test project. Documentation only.
 - `docs/tutorials/bootstrap-a-project-with-your-agent.md` and `docs/tutorials/how-a-check-works-by-hand.md`: the first two tutorials. The first is a worked example of asking an agent to bootstrap a t0 project and then checking its work, based on one real headless run of the skill on 2026-11-17 (it names where that run deviated: the script copy was blocked, and a placeholder path was left in `CLAUDE.md`). The second builds a tiny project by hand and runs `check-bootstrap.sh` against it, fixes what it names, and breaks it on purpose. The scripted output blocks in both were replayed and matched. Documentation only.
 
+### Changed
+
+- **`setup-architecture-as-code` ships `just` recipes, not Makefile targets**, at the owner's request:
+  `validate-architecture`, `inspect-architecture`, `view-architecture`, `export-architecture` and
+  `export-architecture-json`, in the project's `justfile`. `bootstrap-project`'s CLAUDE.md template points at
+  `just validate-architecture`. Every recipe was run against a real model before it was written into the skill,
+  and the template in the skill was then extracted and run again.
+
+### Fixed
+
+- **`view-architecture` exposed an unauthenticated viewer to the network, and showed no model.** It published
+  `-p 8080:8080` and mounted the project root, `.git` and git-ignored files such as `CLAUDE.local.md` included;
+  and with `STRUCTURIZR_WORKSPACE_PATH=architecture`, `structurizr/structurizr:2026.09.19`'s `local` still read
+  the data directory's root, created a new `workspace.dsl` and served it empty. The recipe now listens on
+  127.0.0.1 only, mounts `architecture/` as the data directory and `docs/` read-only where the docs symlink
+  points, and the skill lists the viewer's state for `.gitignore`. Verified under Apple `container`: the page
+  answers on loopback and not on the LAN address, and the viewer's `workspace.json` holds the model with its
+  ADRs. Found in `ragu-ingester-ddb-lbug`, which had copied the recipe.
+- The skill's Validation section promised `workspace.dsl: OK` from `validate`; it prints nothing of its own on
+  success, so the section now gives the exit status to check.
+
 ## [0.1.49] - 2026-11-15
 
 ### Changed
