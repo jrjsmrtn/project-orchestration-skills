@@ -45,7 +45,7 @@ CI config          →  toolchain BUILD   (go-version:, python-version:, node-ve
 ```
 
 **Also validated**: that every lint, format and compliance tool is pinned to one **exact**
-version, identical in the hooks, the Makefile and CI (Step 6b).
+version, identical in the hooks, the `justfile` and CI (Step 6b).
 
 **Also validated**: that the toolchain **floor** (language manifest) and **build version** (CI)
 are deliberately *different*, and that only the floor-compatibility job reads the manifest. This is
@@ -235,7 +235,7 @@ apart with no commit to show it.
 Assert, for every lint, format and compliance tool the project runs:
 
 - every pin is an **exact** version — not a major (`:5`), a minor (`:5.1`), `latest`, or absent;
-- every place that names the tool (hook config, Makefile, scripts, CI) names the **same** version.
+- every place that names the tool (hook config, `justfile`, scripts, CI) names the **same** version.
 
 The check takes the tool names as arguments:
 
@@ -322,17 +322,18 @@ This skill produces:
 
 ## Integration
 
-### Makefile Target
+### `just` Recipe
 
-Add to project Makefile:
+Add to the project's `justfile` (create one if there is none; [`just`](https://just.systems) is a command
+runner, available from most package managers):
 
-```makefile
-.PHONY: validate-quality-config
-
+```just
+# The quality configuration agrees with docs/reference/quality-configuration.md (exit non-zero on a mismatch).
 validate-quality-config:
-	@echo "Validating quality configuration consistency..."
-	@./scripts/validate-quality-config.sh
+    ./scripts/validate-quality-config.sh
 ```
+
+`just` stops at the first failing line and exits with its status, so a mismatch fails the recipe.
 
 ### Pre-commit Hook (Optional)
 
@@ -356,7 +357,7 @@ The skill has done its job when:
 - The reference document `docs/reference/quality-configuration.md` is found (or its absence is reported as an error and the run stops)
 - Each canonical value (indent style/size, line length, EOL) is compared against every downstream config, and mismatches are flagged
 - Pre-commit hooks are confirmed to be a subset of the CI checks (linting, type checking, and tests all present in CI)
-- Every lint, format and compliance tool is pinned to one exact version, identical across hooks, Makefile and CI (`scripts/check-tool-pins.sh` exits 0; exit 2 is a failure, not a pass)
+- Every lint, format and compliance tool is pinned to one exact version, identical across hooks, `justfile` and CI (`scripts/check-tool-pins.sh` exits 0; exit 2 is a failure, not a pass)
 - The declared version is confirmed identical across the package manifest, `README.md`, `CHANGELOG.md`, and `SECURITY.md`
 - The validation report exits non-zero when any hard mismatch is found
 

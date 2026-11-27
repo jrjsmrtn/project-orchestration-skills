@@ -529,11 +529,12 @@ echo "  install it locally at exactly $version, or install a container runtime (
 exit 1
 ```
 
-Call it from the Makefile, the hook and CI alike, so all three name the same pin:
+Call it from the `justfile`, the hook and CI alike, so all three name the same pin:
 
-```makefile
+```just
+# REUSE compliance, with reuse pinned to one version wherever it runs (scripts/pinned-tool.sh).
 reuse-lint:
-	scripts/pinned-tool.sh reuse 6.2.0 docker.io/fsfe/reuse lint
+    scripts/pinned-tool.sh reuse 6.2.0 docker.io/fsfe/reuse lint
 ```
 
 Two limits. The version is compared for **equality**, because a newer tool is what makes a gate

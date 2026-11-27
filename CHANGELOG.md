@@ -27,6 +27,12 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- **`validate-quality-config` and `setup-git-hooks` give `just` recipes, not Makefile targets**, at the owner's
+  request, following `setup-architecture-as-code`: `validate-quality-config`'s Integration section, and the
+  `reuse-lint` example that calls `pinned-tool.sh`. Both recipes were run against stub scripts, passing and
+  failing (`just` exits with the failing line's status), and the recipes in the skills were extracted and run
+  again. `check-tool-pins.sh` still reads a `Makefile` as well as a `justfile`, since the projects it checks may
+  use either.
 - **`setup-architecture-as-code` ships `just` recipes, not Makefile targets**, at the owner's request:
   `validate-architecture`, `inspect-architecture`, `view-architecture`, `export-architecture` and
   `export-architecture-json`, in the project's `justfile`. `bootstrap-project`'s CLAUDE.md template points at
