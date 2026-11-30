@@ -3,7 +3,7 @@ name: wrapup-sprint
 description: Complete a sprint with retrospective, changelog update, release tagging, and (for `ships-artifacts` projects) release provenance — SBOM, SLSA, and signing. Use when sprint work is done, at the end of a sprint cycle, or before starting a new sprint.
 metadata:
   author: "Georges Martin <jrjsmrtn@gmail.com>"
-  version: "0.1.49"
+  version: "0.1.50"
 license: MIT
 ---
 
@@ -254,7 +254,7 @@ syft scan <built-binary|image-archive|wheel> -q \
   -o cyclonedx-json=sbom.cdx.json
 ```
 
-**Assert the subject in CI so the wrong one cannot regress silently** (ADR-0009 — a gate, not a note).
+**Assert the subject in CI so the wrong one cannot regress silently** (a gate that fails, not a note).
 Fail the release if the SBOM carries the source-tree tell-tale, or (for a compiled language) lacks its
 standard library:
 
@@ -303,8 +303,8 @@ provenance:
 
 This attaches a `.intoto.jsonl` to the release. **Verify it in CI before the release is done — a
 required gate, not only a consumer guide:** run `slsa-verifier verify-artifact` against the built
-output in the release run, so provenance that no one could verify fails the release (same ADR-0009
-rung-1 reason as the cosign verify step below). Ship the identical command as a consumer guide at
+output in the release run, so provenance that no one could verify fails the release (the same reason as
+the cosign verify step below: a gate that fails beats a note). Ship the identical command as a consumer guide at
 `docs/howto/verifying-releases.md`:
 
 ```bash
@@ -345,7 +345,7 @@ publish:
 
 **Verify in the same job — signing is not the control; a *verifiable* signature is.** Producing a
 signature and never checking it back means a signature no consumer could verify ships silently; the
-`cosign verify` step above (by **digest**, same job) fails the release instead (ADR-0009 rung 1).
+`cosign verify` step above (by **digest**, same job) fails the release instead (a gate that fails, not a note).
 Document the same command by tag for consumers in the README (note the issuer is a full `https://`
 URL, the source-uri is not):
 

@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.50] - 2026-11-30
+
 ### Added
 
 - **`docs/presentation/README.md` is now a grouped index** of the ten decks, in a suggested reading order: start
@@ -59,6 +61,9 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- **`wrapup-sprint` no longer cites a private ADR number.** Three places named an ADR that lives in the maintainer's own
+  decision log and is not part of this repository. They now say what the rule is (a gate that fails, not a note), so a
+  reader of the published skill is not sent to a record they cannot open.
 - **`validate-quality-config` and `setup-git-hooks` give `just` recipes, not Makefile targets**, at the owner's
   request, following `setup-architecture-as-code`: `validate-quality-config`'s Integration section, and the
   `reuse-lint` example that calls `pinned-tool.sh`. Both recipes were run against stub scripts, passing and
