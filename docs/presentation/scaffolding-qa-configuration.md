@@ -141,7 +141,7 @@ Build with the current version, never the floor. Prove the floor in one separate
 
 It checks the chain from the reference document down to CI, and one more property:
 
-**every lint, format and compliance tool is pinned to one exact version, identical in the hooks, the Makefile and CI.**
+**every lint, format and compliance tool is pinned to one exact version, identical in the hooks, the `justfile` and CI.**
 
 ```text
 scripts/check-tool-pins.sh TOOL [TOOL...]
