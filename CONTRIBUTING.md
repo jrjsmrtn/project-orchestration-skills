@@ -18,6 +18,22 @@ git clone https://github.com/jrjsmrtn/project-orchestration-skills
 Skills live under `skills/<skill-name>/SKILL.md`. Each skill is a self-contained Markdown
 file with YAML frontmatter.
 
+## Running the Tests
+
+The plugin ships check scripts under `skills/<name>/scripts/`, and `tests/` proves each one can
+fail. Run all of it with:
+
+```bash
+npm ci --ignore-scripts --prefix tests/diagrams   # once: installs the diagram renderer (needs Node)
+tests/run.sh
+```
+
+`tests/run.sh` exits non-zero if any suite fails. If you have [`just`](https://just.systems), the
+`justfile` wraps these commands (`just setup`, `just test`); it is a convenience, not a requirement.
+
+If you change a script's header comment, regenerate the reference page with
+`tests/gen-script-reference.sh > docs/reference/scripts.md`. A test fails while the page is stale.
+
 ## Skill Conventions
 
 - The skill directory and the `name:` frontmatter are kebab-case and must match.

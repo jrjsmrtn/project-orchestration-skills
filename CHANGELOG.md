@@ -10,6 +10,9 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **A `justfile` and a "Running the Tests" section in `CONTRIBUTING.md`.** `just test`, `just setup`,
+  `just reference` and `just deck` each run one command that works without `just`. The contributing guide
+  now says how to run the suite, which it did not before.
 - **`docs/presentation/`: a first slide deck and its build script.** `context-management.md` shows how
   `CLAUDE.md`, the roadmap, the ADRs and the sprint plans and retrospectives keep a project's context across
   sessions. `build.mjs` renders the deck's Mermaid block with Pele and runs Marp; built HTML is git-ignored.
