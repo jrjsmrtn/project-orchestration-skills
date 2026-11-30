@@ -9,6 +9,7 @@ four Diátaxis quadrants: a deck is a talk, and each one points back to the page
 | Deck | About |
 |---|---|
 | [Context management](context-management.md) | How `CLAUDE.md`, the roadmap, the ADRs and the sprint plans and retrospectives keep a project's context across sessions. |
+| [Project tiers](project-tiers.md) | What t0, t1 and t2 add, when a project moves up, and how the tier differs from the distribution profile. |
 
 ## Build a deck
 

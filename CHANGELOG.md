@@ -10,6 +10,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/project-tiers.md`: a second slide deck**, on the t0, t1 and t2 tiers, the promotion triggers, and the
+  distribution profile as a separate setting. Content follows the `bootstrap-project` skill and the tiers explanation page.
 - **A `justfile` and a "Running the Tests" section in `CONTRIBUTING.md`.** `just test`, `just setup`,
   `just reference` and `just deck` each run one command that works without `just`. The contributing guide
   now says how to run the suite, which it did not before.

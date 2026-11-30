@@ -62,6 +62,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
 
 - [Context management](presentation/context-management.md) — how `CLAUDE.md`, the roadmap, the ADRs and
   the sprint documents carry a project's context from one session to the next.
+- [Project tiers](presentation/project-tiers.md) — what t0, t1 and t2 add, when a project moves up, and how
+  the tier differs from the distribution profile.
 
 ## Elsewhere
 
