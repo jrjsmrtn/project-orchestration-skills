@@ -64,6 +64,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   the sprint documents carry a project's context from one session to the next.
 - [Project tiers](presentation/project-tiers.md) — what t0, t1 and t2 add, when a project moves up, and how
   the tier differs from the distribution profile.
+- [The exposure axis](presentation/exposure-axis.md) — the distribution profile: Private, Public and the
+  `ships-artifacts` marker, and why it is separate from the tier.
 
 ## Elsewhere
 

@@ -10,6 +10,9 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/exposure-axis.md`: a third slide deck**, on the distribution profile (Private, Public, and the
+  `ships-artifacts` marker), what each adds, and why it is independent of the tier. Content follows `bootstrap-project`
+  and what `check-bootstrap.sh` tests for a Public project.
 - **`docs/presentation/project-tiers.md`: a second slide deck**, on the t0, t1 and t2 tiers, the promotion triggers, and the
   distribution profile as a separate setting. Content follows the `bootstrap-project` skill and the tiers explanation page.
 - **A `justfile` and a "Running the Tests" section in `CONTRIBUTING.md`.** `just test`, `just setup`,
