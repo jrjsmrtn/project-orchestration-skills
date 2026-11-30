@@ -70,6 +70,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   agent, what each tier scaffolds, and how you check the result yourself.
 - [Scaffolding QA configuration](presentation/scaffolding-qa-configuration.md) — two-stage hooks, one reference
   document, and gates that fail when they cannot run.
+- [Checks that fail instead of instruct](presentation/checks-that-fail-instead-of-instruct.md) — why the skills
+  ship scripts that exit non-zero, and how a check is proved capable of failing.
 
 ## Elsewhere
 

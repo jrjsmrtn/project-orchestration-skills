@@ -10,6 +10,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/checks-that-fail-instead-of-instruct.md`: a sixth slide deck**, on why the skills ship checks and
+  how a check is proved capable of failing. It follows the two explanation pages on the idea.
 - **`docs/presentation/scaffolding-qa-configuration.md`: a fifth slide deck**, on how `setup-git-hooks` and
   `validate-quality-config` scaffold a project's quality gates: two stages, one reference document, a gate that
   fails when its tool is missing, and the pin and hygiene checks.
