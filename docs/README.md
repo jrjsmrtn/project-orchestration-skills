@@ -78,6 +78,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   life, and where this plugin hands over to `project-maintenance-skills`.
 - [Decision records](presentation/decision-records.md) — the foundational ADRs `setup-adrs` writes, how other
   skills point at them, and what `check-adrs.sh` tests.
+- [Development best practices](presentation/development-best-practices.md) — the twelve practices in ADR-0002,
+  and how the quality skills turn them into gates.
 
 ## Elsewhere
 

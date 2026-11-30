@@ -10,6 +10,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/development-best-practices.md`: a tenth slide deck**, on the twelve practices in ADR-0002, how much of
+  it to keep, and how the quality skills turn it into gates. It follows the `setup-adrs` skill.
 - **`docs/presentation/decision-records.md`: a ninth slide deck**, on the foundational ADRs that `setup-adrs` writes, how
   other skills implement them, and what `check-adrs.sh` does and does not test. It follows the skill.
 - **`docs/presentation/how-the-skills-fit-together.md`: an eighth slide deck**, an overview of the skills by moment in a

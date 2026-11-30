@@ -17,6 +17,7 @@ four Diátaxis quadrants: a deck is a talk, and each one points back to the page
 | [Our SPARK analysis](spark-analysis.md) | The five SPARK phases that `analyze-project` runs before a project starts, the Audience Registry, and the upstream-acceptance check. |
 | [How the skills fit together](how-the-skills-fit-together.md) | The twelve skills by moment in a project's life, why the hardening skills are forge-specific, and where the two plugins hand over. |
 | [Decision records](decision-records.md) | What `setup-adrs` writes: the four foundational ADRs, how other skills point at them, and what `check-adrs.sh` does and does not test. |
+| [Development best practices](development-best-practices.md) | The twelve practices in ADR-0002, how much of it to keep, and how the quality skills turn it into gates. |
 
 ## Build a deck
 
