@@ -82,6 +82,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   and how the quality skills turn them into gates.
 - [Hardening GitHub Actions](presentation/hardening-github-actions.md) — pin, minimise, verify, and the check that
   resolves every pin's comment.
+- [Architecture as code](presentation/architecture-as-code.md) — a C4 model in the Structurizr DSL, and how
+  `setup-architecture-as-code` lays it out.
 
 ## Elsewhere
 

@@ -24,6 +24,7 @@ Read them in this order, or jump to the one you need.
 | [Scaffolding with bootstrap-project](scaffolding-with-bootstrap-project.md) | What you ask your agent, what each tier scaffolds, and how you check the result yourself. |
 | [Decision records](decision-records.md) | What `setup-adrs` writes: the four foundational ADRs, how other skills point at them, and what `check-adrs.sh` does and does not test. |
 | [Development best practices](development-best-practices.md) | The twelve practices in ADR-0002, how much of it to keep, and how the quality skills turn it into gates. |
+| [Architecture as code](architecture-as-code.md) | A C4 model in the Structurizr DSL, how `setup-architecture-as-code` lays it out and links it to your ADRs, and why its viewer listens on loopback only. |
 
 ## Quality
 

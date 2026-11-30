@@ -13,6 +13,8 @@ During development the patch level is bumped per change (`0.1.x`).
 - **`docs/presentation/hardening-github-actions.md`: an eleventh slide deck**, on the controls in `harden-github-actions`:
   pin every action, least-privilege tokens, verified installs, the one SLSA-generator exception, and the
   `check-action-pins.sh` check. It follows the skill.
+- **`docs/presentation/architecture-as-code.md`: a twelfth slide deck**, on the C4 model and Structurizr DSL that
+  `setup-architecture-as-code` scaffolds: the layout, the `just` recipes, and the loopback-only viewer. It follows the skill.
 
 ## [0.1.50] - 2026-11-30
 
