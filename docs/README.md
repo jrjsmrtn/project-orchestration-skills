@@ -66,6 +66,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   the tier differs from the distribution profile.
 - [The exposure axis](presentation/exposure-axis.md) — the distribution profile: Private, Public and the
   `ships-artifacts` marker, and why it is separate from the tier.
+- [Scaffolding with bootstrap-project](presentation/scaffolding-with-bootstrap-project.md) — what you ask your
+  agent, what each tier scaffolds, and how you check the result yourself.
 
 ## Elsewhere
 

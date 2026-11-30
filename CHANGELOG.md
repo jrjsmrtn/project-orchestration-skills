@@ -10,6 +10,9 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/scaffolding-with-bootstrap-project.md`: a fourth slide deck**, on asking an agent to bootstrap a project,
+  what each tier scaffolds, and checking the result with `check-bootstrap.sh`. It follows the skill and the
+  bootstrap tutorial, including the one real run's deviations.
 - **`docs/presentation/exposure-axis.md`: a third slide deck**, on the distribution profile (Private, Public, and the
   `ships-artifacts` marker), what each adds, and why it is independent of the tier. Content follows `bootstrap-project`
   and what `check-bootstrap.sh` tests for a Public project.
