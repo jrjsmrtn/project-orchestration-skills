@@ -8,6 +8,12 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Added
+
+- **`docs/presentation/hardening-github-actions.md`: an eleventh slide deck**, on the controls in `harden-github-actions`:
+  pin every action, least-privilege tokens, verified installs, the one SLSA-generator exception, and the
+  `check-action-pins.sh` check. It follows the skill.
+
 ## [0.1.50] - 2026-11-30
 
 ### Added

@@ -80,6 +80,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   skills point at them, and what `check-adrs.sh` tests.
 - [Development best practices](presentation/development-best-practices.md) — the twelve practices in ADR-0002,
   and how the quality skills turn them into gates.
+- [Hardening GitHub Actions](presentation/hardening-github-actions.md) — pin, minimise, verify, and the check that
+  resolves every pin's comment.
 
 ## Elsewhere
 
