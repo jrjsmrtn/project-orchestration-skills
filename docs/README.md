@@ -45,6 +45,8 @@ Steps for a task you already have.
   — copy a skill's script into a project, run it, and read the result.
 - [How to make a check run before every push](how-to/make-a-check-run-before-every-push.md)
   — ask your agent to wire a check into a pre-push hook, then confirm yourself that it blocks.
+- [How to fix a failing check](how-to/fix-a-failing-check.md)
+  — hand a failing check to your agent, then confirm the project changed and the check did not.
 
 ## Reference
 
