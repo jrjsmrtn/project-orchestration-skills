@@ -76,6 +76,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   starts, the Audience Registry, and the upstream-acceptance check.
 - [How the skills fit together](presentation/how-the-skills-fit-together.md) — the skills by moment in a project's
   life, and where this plugin hands over to `project-maintenance-skills`.
+- [Decision records](presentation/decision-records.md) — the foundational ADRs `setup-adrs` writes, how other
+  skills point at them, and what `check-adrs.sh` tests.
 
 ## Elsewhere
 

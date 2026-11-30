@@ -10,6 +10,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/decision-records.md`: a ninth slide deck**, on the foundational ADRs that `setup-adrs` writes, how
+  other skills implement them, and what `check-adrs.sh` does and does not test. It follows the skill.
 - **`docs/presentation/how-the-skills-fit-together.md`: an eighth slide deck**, an overview of the skills by moment in a
   project's life, why the hardening skills are forge-specific, and where the two plugins hand over.
 - **`docs/presentation/spark-analysis.md`: a seventh slide deck**, on the SPARK analysis that `analyze-project` runs:
