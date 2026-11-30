@@ -43,6 +43,10 @@ Steps for a task you already have.
 
 - [How to run a check in your project](how-to/run-a-check-in-your-project.md)
   — copy a skill's script into a project, run it, and read the result.
+- [How to make a check run before every push](how-to/make-a-check-run-before-every-push.md)
+  — ask your agent to wire a check into a pre-push hook, then confirm yourself that it blocks.
+- [How to fix a failing check](how-to/fix-a-failing-check.md)
+  — hand a failing check to your agent, then confirm the project changed and the check did not.
 
 ## Reference
 
@@ -51,6 +55,31 @@ Things to look up.
 - [Script reference](reference/scripts.md)
   — the usage, exit codes and scope of every check the skills ship, quoted from the scripts' own
   header comments. Generated, so it cannot disagree with them.
+
+## Presentations
+
+Slide decks, outside the four quadrants. See [presentations](presentation/README.md).
+
+- [Context management](presentation/context-management.md) — how `CLAUDE.md`, the roadmap, the ADRs and
+  the sprint documents carry a project's context from one session to the next.
+- [Project tiers](presentation/project-tiers.md) — what t0, t1 and t2 add, when a project moves up, and how
+  the tier differs from the distribution profile.
+- [The exposure axis](presentation/exposure-axis.md) — the distribution profile: Private, Public and the
+  `ships-artifacts` marker, and why it is separate from the tier.
+- [Scaffolding with bootstrap-project](presentation/scaffolding-with-bootstrap-project.md) — what you ask your
+  agent, what each tier scaffolds, and how you check the result yourself.
+- [Scaffolding QA configuration](presentation/scaffolding-qa-configuration.md) — two-stage hooks, one reference
+  document, and gates that fail when they cannot run.
+- [Checks that fail instead of instruct](presentation/checks-that-fail-instead-of-instruct.md) — why the skills
+  ship scripts that exit non-zero, and how a check is proved capable of failing.
+- [Our SPARK analysis](presentation/spark-analysis.md) — the five phases `analyze-project` runs before a project
+  starts, the Audience Registry, and the upstream-acceptance check.
+- [How the skills fit together](presentation/how-the-skills-fit-together.md) — the skills by moment in a project's
+  life, and where this plugin hands over to `project-maintenance-skills`.
+- [Decision records](presentation/decision-records.md) — the foundational ADRs `setup-adrs` writes, how other
+  skills point at them, and what `check-adrs.sh` tests.
+- [Development best practices](presentation/development-best-practices.md) — the twelve practices in ADR-0002,
+  and how the quality skills turn them into gates.
 
 ## Elsewhere
 

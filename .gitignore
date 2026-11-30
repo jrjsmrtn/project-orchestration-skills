@@ -20,3 +20,6 @@ CLAUDE.local.md
 
 # Test-only npm dependencies (Pele diagram check)
 node_modules/
+
+# Built decks
+docs/presentation/*.html
