@@ -10,6 +10,9 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/`: a first slide deck and its build script.** `context-management.md` shows how
+  `CLAUDE.md`, the roadmap, the ADRs and the sprint plans and retrospectives keep a project's context across
+  sessions. `build.mjs` renders the deck's Mermaid block with Pele and runs Marp; built HTML is git-ignored.
 - **`docs/`: the first Diátaxis documentation**, starting with the explanation quadrant. Three pages: why the
   skills ship checks and not just instructions, how a check is built and proved, and how the skills fit together
   (including how this plugin and `project-maintenance-skills` divide the work). Each has a Mermaid diagram,

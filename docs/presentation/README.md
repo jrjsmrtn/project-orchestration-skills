@@ -1,0 +1,25 @@
+<!-- SPDX-FileCopyrightText: 2026 Georges Martin <jrjsmrtn@gmail.com> -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# Presentations
+
+Slide decks about the plugin, written in [Marp](https://marp.app) Markdown. They are not part of the
+four Diátaxis quadrants: a deck is a talk, and each one points back to the page that holds the detail.
+
+| Deck | About |
+|---|---|
+| [Context management](context-management.md) | How `CLAUDE.md`, the roadmap, the ADRs and the sprint plans and retrospectives keep a project's context across sessions. |
+
+## Build a deck
+
+The decks use the `throughline-dark` Marp theme, from the author's throughline project, which is not
+published. `THROUGHLINE` below is a checkout of it, and the build reads `dist/marp/<theme>.css` from
+there. A ` ```mermaid ` block in a deck is rendered to SVG by [Pele](https://github.com/obsidianmd/pele), which the diagram
+test already installs.
+
+```bash
+npm ci --ignore-scripts --prefix tests/diagrams
+THROUGHLINE=/path/to/throughline node docs/presentation/build.mjs docs/presentation/context-management.md
+```
+
+This writes `context-management.html` beside the source. The HTML is not committed.

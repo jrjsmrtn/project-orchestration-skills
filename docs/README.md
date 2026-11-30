@@ -56,6 +56,13 @@ Things to look up.
   — the usage, exit codes and scope of every check the skills ship, quoted from the scripts' own
   header comments. Generated, so it cannot disagree with them.
 
+## Presentations
+
+Slide decks, outside the four quadrants. See [presentations](presentation/README.md).
+
+- [Context management](presentation/context-management.md) — how `CLAUDE.md`, the roadmap, the ADRs and
+  the sprint documents carry a project's context from one session to the next.
+
 ## Elsewhere
 
 - The [README](../README.md) lists the skills and how to install them.
