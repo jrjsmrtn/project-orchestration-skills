@@ -778,7 +778,7 @@ What it does **not** check, and you must:
 - That the hooks **run** and pass: it checks they are installed. Run `lefthook run pre-commit` (or
   `pre-commit run --all-files`) on the initial commit.
 - That `architecture/workspace.dsl` **validates**: run the Structurizr validate for your container runtime.
-- That audience-traced artifacts align with the audience categories (if a registry exists).
+- That audience-traced artifacts align with the audience categories (if a registry exists): run `scripts/check-audience-trace.sh`, described below.
 - That the Scope is a *good* threat model, only that it is filled in; and that private vulnerability
   reporting is on: `gh api repos/{owner}/{repo}/private-vulnerability-reporting --jq .enabled` → `true`.
 
@@ -786,6 +786,28 @@ Tested against fixtures with each check's fault planted (39 cases), and against 
 bootstrapped with this skill (`bomdive`, `portfolio`) pass at t1, a third (`mmd2tex`) passes at t2, and two
 more at t1 fail only on the `.github/dependabot.yml` their github.com remote calls for. Projects not
 bootstrapped with this skill fail on the tier line and more, as they should. Not yet run in CI.
+
+### The audience trace
+
+If the project has `docs/reference/audience-registry.md`, also copy and run
+[`scripts/check-audience-trace.sh`](scripts/check-audience-trace.sh) from the repository root. The registry is
+the join key, so the check reads it and tests the artifacts against it. Exit codes: **0** every check passed;
+**1** at least one failed; **2** there is no registry, so nothing was checked.
+
+- **Scenarios**: every Gherkin scenario under `features/` carries `@audience:A1` (on the scenario, its `Rule`
+  or its `Feature`), and no tag names an ID the registry lacks.
+- **Pages**: every page in `docs/{tutorials,howto,how-to,reference,explanation}/` has `audience:` frontmatter
+  naming IDs the registry defines. `README.md`, `index.md` and the registry are exempt.
+- **Coverage**: each audience has the artifacts its *Derived Artifacts* cell names. A cell that names none
+  falls back to its Category: Primary needs BDD and a tutorial, Integration BDD and a reference page,
+  Operational BDD and a how-to, Contribution an explanation. To waive one, change the registry row, in a commit
+  a reviewer sees.
+- **Media**: every embedded image or video resolves to a file. One outside `docs/media/generated/` (or the
+  directory you pass with `--generated`) must say it is hand-made, as `<!-- hand-made: <reason> -->` on the
+  same line or the line before. Where generated media lives is therefore a rule you can read, not a habit.
+
+It does **not** check that a file in the generated directory came from the current run, that a screenshot still
+shows what its page says, or the C4 column of the coverage matrix.
 
 ## Related Skills
 

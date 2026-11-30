@@ -10,6 +10,33 @@ authority; this page is generated from them.
 
 Copy a script into your project and run it from the repository root, as its skill's Validation section says.
 
+## `check-audience-trace.sh`
+
+From [`bootstrap-project`](../../skills/bootstrap-project/SKILL.md). [Source](../../skills/bootstrap-project/scripts/check-audience-trace.sh).
+
+```text
+scripts/check-audience-trace.sh — the audience registry's traceability, checked instead of ticked.
+  usage: scripts/check-audience-trace.sh [--generated DIR]       run from the repository root
+  Reads docs/reference/audience-registry.md and checks three things:
+    1. every Gherkin scenario under features/ carries a registry ID (@audience:A1, on the scenario, its
+       Rule or its Feature), no tag names an ID the registry lacks, and every audience has the artifacts
+       its "Derived Artifacts" cell names (BDD, Tutorial, Howto, Reference, Explanation); a cell that
+       names none falls back to its Category (Primary: BDD + Tutorial, Integration: BDD + Reference,
+       Operational: BDD + Howto, Contribution: Explanation);
+    2. every page in docs/{tutorials,howto,how-to,reference,explanation}/ has "audience:" frontmatter
+       naming IDs the registry defines (README.md, index.md and the registry itself are exempt);
+    3. every embedded image or video in a Markdown file resolves to a file. One that is not under DIR
+       (default docs/media/generated) must be declared hand-made: put "hand-made: <reason>" on the same
+       line or the line before, as an HTML comment. Lines in code fences are skipped.
+  exit:  0 every check passed | 1 at least one FAILED | 2 no registry, so nothing was checked
+Not checked here:
+  - that a file under DIR was produced by the run that was meant to produce it, only that it exists there;
+  - that a screenshot still shows what the page says it shows;
+  - the C4 element column: nothing reads architecture/workspace.dsl for audience persons;
+  - that the registry itself is complete: only that the pages and scenarios agree with it;
+  - http(s) and data: media, which are counted and not fetched.
+```
+
 ## `check-bootstrap.sh`
 
 From [`bootstrap-project`](../../skills/bootstrap-project/SKILL.md). [Source](../../skills/bootstrap-project/scripts/check-bootstrap.sh).
