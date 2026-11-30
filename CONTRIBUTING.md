@@ -30,6 +30,9 @@ tests/run.sh
 
 `tests/run.sh` exits non-zero if any suite fails. If you have [`just`](https://just.systems), the
 `justfile` wraps these commands (`just setup`, `just test`); it is a convenience, not a requirement.
+Its recipes always run: `just` can skip a recipe whose inputs are unchanged with the `[cache]` attribute, but
+that feature is unstable and its manual calls it "inherently fragile", and a skipped test run would be a check that
+did not run, so the `justfile` does not use it.
 
 If you change a script's header comment, regenerate the reference page with
 `tests/gen-script-reference.sh > docs/reference/scripts.md`. A test fails while the page is stale.
