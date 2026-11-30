@@ -15,6 +15,7 @@ four Diátaxis quadrants: a deck is a talk, and each one points back to the page
 | [Scaffolding QA configuration](scaffolding-qa-configuration.md) | How `setup-git-hooks` and `validate-quality-config` set up two-stage gates, keep their configs consistent, and fail when a gate cannot run. |
 | [Checks that fail instead of instruct](checks-that-fail-instead-of-instruct.md) | Why the skills ship scripts that exit non-zero, and how a check is proved capable of failing. |
 | [Our SPARK analysis](spark-analysis.md) | The five SPARK phases that `analyze-project` runs before a project starts, the Audience Registry, and the upstream-acceptance check. |
+| [How the skills fit together](how-the-skills-fit-together.md) | The twelve skills by moment in a project's life, why the hardening skills are forge-specific, and where the two plugins hand over. |
 
 ## Build a deck
 

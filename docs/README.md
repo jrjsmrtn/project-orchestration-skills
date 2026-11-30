@@ -74,6 +74,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   ship scripts that exit non-zero, and how a check is proved capable of failing.
 - [Our SPARK analysis](presentation/spark-analysis.md) — the five phases `analyze-project` runs before a project
   starts, the Audience Registry, and the upstream-acceptance check.
+- [How the skills fit together](presentation/how-the-skills-fit-together.md) — the skills by moment in a project's
+  life, and where this plugin hands over to `project-maintenance-skills`.
 
 ## Elsewhere
 
