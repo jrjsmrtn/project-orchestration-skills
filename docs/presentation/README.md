@@ -33,6 +33,7 @@ Read them in this order, or jump to the one you need.
 | [Scaffolding QA configuration](scaffolding-qa-configuration.md) | How `setup-git-hooks` and `validate-quality-config` set up two-stage gates, keep their configs consistent, and fail when a gate cannot run. |
 | [Checks that fail instead of instruct](checks-that-fail-instead-of-instruct.md) | Why the skills ship scripts that exit non-zero, and how a check is proved capable of failing. |
 | [Hardening GitHub Actions](hardening-github-actions.md) | Pin what runs, minimise what it can do, verify what it fetches: the controls in `harden-github-actions`, and the check that resolves every pin's comment. |
+| [Container security](container-security.md) | Pin, verify, minimise, drop privileges, scan: the controls in `setup-container-security`, and the check that fails on an unpinned base or a root runtime. |
 
 ## Day to day
 

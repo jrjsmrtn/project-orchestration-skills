@@ -15,6 +15,8 @@ During development the patch level is bumped per change (`0.1.x`).
   `check-action-pins.sh` check. It follows the skill.
 - **`docs/presentation/architecture-as-code.md`: a twelfth slide deck**, on the C4 model and Structurizr DSL that
   `setup-architecture-as-code` scaffolds: the layout, the `just` recipes, and the loopback-only viewer. It follows the skill.
+- **`docs/presentation/container-security.md`: a thirteenth slide deck**, on the controls in `setup-container-security`:
+  digest-pinned bases, verified fetches, non-root runtime, scanning, and `check-containerfile.sh`. It follows the skill.
 
 ## [0.1.50] - 2026-11-30
 

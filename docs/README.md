@@ -84,6 +84,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   resolves every pin's comment.
 - [Architecture as code](presentation/architecture-as-code.md) — a C4 model in the Structurizr DSL, and how
   `setup-architecture-as-code` lays it out.
+- [Container security](presentation/container-security.md) — pin, verify, minimise, drop privileges, scan, and the
+  check behind it.
 
 ## Elsewhere
 
