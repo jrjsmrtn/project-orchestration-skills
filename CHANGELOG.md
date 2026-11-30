@@ -10,6 +10,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **`docs/presentation/spark-analysis.md`: a seventh slide deck**, on the SPARK analysis that `analyze-project` runs:
+  the five phases, the Audience Registry, and the upstream-acceptance check. It follows the skill.
 - **`docs/presentation/checks-that-fail-instead-of-instruct.md`: a sixth slide deck**, on why the skills ship checks and
   how a check is proved capable of failing. It follows the two explanation pages on the idea.
 - **`docs/presentation/scaffolding-qa-configuration.md`: a fifth slide deck**, on how `setup-git-hooks` and

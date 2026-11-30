@@ -72,6 +72,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   document, and gates that fail when they cannot run.
 - [Checks that fail instead of instruct](presentation/checks-that-fail-instead-of-instruct.md) — why the skills
   ship scripts that exit non-zero, and how a check is proved capable of failing.
+- [Our SPARK analysis](presentation/spark-analysis.md) — the five phases `analyze-project` runs before a project
+  starts, the Audience Registry, and the upstream-acceptance check.
 
 ## Elsewhere
 
