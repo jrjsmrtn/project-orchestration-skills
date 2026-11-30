@@ -68,6 +68,8 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   `ships-artifacts` marker, and why it is separate from the tier.
 - [Scaffolding with bootstrap-project](presentation/scaffolding-with-bootstrap-project.md) — what you ask your
   agent, what each tier scaffolds, and how you check the result yourself.
+- [Scaffolding QA configuration](presentation/scaffolding-qa-configuration.md) — two-stage hooks, one reference
+  document, and gates that fail when they cannot run.
 
 ## Elsewhere
 
