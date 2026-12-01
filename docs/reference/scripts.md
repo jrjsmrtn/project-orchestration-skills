@@ -114,7 +114,9 @@ Needs mikefarah `yq` v4 (a structured read: grep cannot tell `name:` of a servic
 From [`plan-sprint`](../../skills/plan-sprint/SKILL.md). [Source](../../skills/plan-sprint/scripts/check-derisk.sh).
 
 ```text
-Every row of the plan's "## De-risk" table must end in a verdict: viable, reshaped or rejected.
+Every row of the plan's "## De-risk" table must end in a verdict: viable, reshaped, rejected or none.
+  `none` records a deliverable with no premise to test (a pure rename, a documented one-line fix); give the reason
+  in the Premise cell.
   usage: scripts/check-derisk.sh docs/sprints/sprint-NNNN-plan.md
 Exit: 0 section present, >=1 row, every row has a verdict | 1 otherwise | 2 no such file
 Windows line endings and spaces after a table row are ignored.

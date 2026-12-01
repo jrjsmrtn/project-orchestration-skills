@@ -18,6 +18,16 @@ plan "$SEP" '| 1 | p | q | r | viable |'; t "good: one row" 0 'De-risk: 1 row\(s
 plan "$SEP" '| 1 | p | q | r | reshaped |'; t "good: reshaped" 0 'each with a verdict' R
 plan "$SEP" '| 1 | p | q | r | rejected |'; t "good: rejected" 0 'each with a verdict' R
 plan "$SEP" '| 1 | p | q | r | Viable |'; t "good: the verdict ignores case" 0 'each with a verdict' R
+plan "$SEP" '| 1 | no premise: a pure rename | n/a | n/a | none |'; t "good: none, a deliverable with no premise to test" 0 'De-risk: 1 row\(s\), each with a verdict' R
+plan "$SEP" '| 1 | no premise: a pure rename | n/a | n/a | None |'; t "good: none ignores case" 0 'each with a verdict' R
+plan "$SEP" '| 1 | p | q | r | viable |' '| 2 | no premise: a documented one-line fix | n/a | n/a | none |'; t "good: none beside a probed row" 0 '2 row\(s\)' R
+plan "$SEP" '| none: a pure rename |'; t "none: <reason> in the first cell is still not a verdict" 1 'rows without a verdict' R
+plan "$SEP" '| 1 | p | q | r | nonexistent |'; t "a verdict that merely begins with none" 1 'rows without a verdict' R
+plan "$SEP" '| 1 | p | q | r | none yet |'; t "none with words after it" 1 'rows without a verdict' R
+plan "$SEP" '| 1 | none | q | r |'; t "none in a cell that is not the last" 1 'rows without a verdict' R
+plan "$SEP" '| 1 | p | q | r | viable / reshaped / rejected / none |'; t "the template's four-way placeholder is not a verdict" 1 'rows without a verdict' R
+plan "$SEP" '| 1 | p | q | r |'; t "the failure names all four verdicts" 1 'viable \| reshaped \| rejected \| none' R
+plan "$SEP"; t "the no-rows message says how to record no premise" 1 'verdict none' R
 plan "$SEP" '| 1 | p | q | r | viable'; t "good: no closing pipe" 0 'each with a verdict' R
 plan "$SEP" '| 1 | p | q | r | viable |   '; t "good: spaces after the last pipe" 0 'each with a verdict' R
 plan "$SEP" '| 1 | p | q | r | viable |' '| 2 | p | q | r | reshaped |' '| 3 | p | q | r | rejected |'; t "good: every row is counted" 0 '3 row\(s\)' R
