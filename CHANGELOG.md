@@ -95,7 +95,7 @@ During development the patch level is bumped per change (`0.1.x`).
   127.0.0.1 only, mounts `architecture/` as the data directory and `docs/` read-only where the docs symlink
   points, and the skill lists the viewer's state for `.gitignore`. Verified under Apple `container`: the page
   answers on loopback and not on the LAN address, and the viewer's `workspace.json` holds the model with its
-  ADRs. Found in `ragu-ingester-ddb-lbug`, which had copied the recipe.
+  ADRs. Found in a project that had copied the recipe.
 - The skill's Validation section promised `workspace.dsl: OK` from `validate`; it prints nothing of its own on
   success, so the section now gives the exit status to check.
 
@@ -222,7 +222,7 @@ one warning, the rest info or style) are not yet fixed.
 
 ### Added
 
-- **`setup-container-security` ships `check-containerfile.sh`** (roadmap H19, ADR-0009 rung 1). Validation
+- **`setup-container-security` ships `check-containerfile.sh`** (roadmap H19, rung 1). Validation
   was three greps and an `echo`. The script fails on a `FROM` with no `@sha256:<64 hex>`, a final stage with no
   non-root `USER`, `curl | sh` in its forms, a download with no checksum or signature check in the same `RUN`, and
   `apt-get install` without `--no-install-recommends`; and, per repository, on no ignore file excluding `.git` and
@@ -242,7 +242,7 @@ one warning, the rest info or style) are not yet fixed.
 
 ### Added
 
-- **`setup-git-hooks` ships `check-hygiene.sh`** (roadmap H19, ADR-0009 rung 1). Step 3 said "ensure
+- **`setup-git-hooks` ships `check-hygiene.sh`** (roadmap H19, rung 1). Step 3 said "ensure
   `.gitignore` covers all secret-bearing files" and the lockfile rule said "add a pre-push/CI check that the
   lockfile is present and committed"; neither shipped one. The script fails on a `.gitignore` that misses a
   Step 3 pattern or ignores `.env.example`; on a manifest (`pyproject.toml`, `mix.exs`, `Cargo.toml`,
@@ -263,7 +263,7 @@ one warning, the rest info or style) are not yet fixed.
 
 ### Added
 
-- **`setup-adrs` Validation is now `check-adrs.sh`** (roadmap H19, ADR-0009 rung 2). Six prose items
+- **`setup-adrs` Validation is now `check-adrs.sh`** (roadmap H19, rung 2). Six prose items
   (numbering, ADR-0002 customised, ADR-0003 with alternatives, ADR-0004 only for Infrastructure or
   Hybrid, an accurate `index.yml`, correct dates) become a script that checks the file names and the
   adr-tools `# N. Title` heading, calendar-valid and not-future dates, the Status value, the required
@@ -280,7 +280,7 @@ one warning, the rest info or style) are not yet fixed.
 
 ### Added
 
-- **`bootstrap-project` Validation is now `check-bootstrap.sh`** (roadmap H19, ADR-0009 rung 2). The
+- **`bootstrap-project` Validation is now `check-bootstrap.sh`** (roadmap H19, rung 2). The
   list asked the reader to verify that `git log` shows a conventional commit, that CLAUDE.md states the
   tier, that `.gitignore` covers the secret patterns, that `main` and `develop` and the ADRs exist, that
   the `docs/` tree and the Sprint 1 plan exist, and that `SECURITY.md` has a filled-in Scope. The script
@@ -301,7 +301,7 @@ one warning, the rest info or style) are not yet fixed.
 
 ### Added
 
-- **`harden-gitlab-ci` Phase 2b: `check-gitlab-pins.sh`** (roadmap H19, ADR-0009 rung 1). The GitLab
+- **`harden-gitlab-ci` Phase 2b: `check-gitlab-pins.sh`** (roadmap H19, rung 1). The GitLab
   sibling told the reader to "re-run the inventory and confirm nothing resolves to a moving target"
   and shipped no check, where `harden-github-actions` has `check-action-pins.sh`. The script reads the
   YAML with `yq` and fails on an unpinned `include: component` / `project` / `remote`, and on any
@@ -607,7 +607,7 @@ filling it.
 
 ### Changed
 
-- **BREAKING: `setup-pre-commit` renamed to `setup-git-hooks`** (workspace ADR-0013). Invoke
+- **BREAKING: `setup-pre-commit` renamed to `setup-git-hooks`**. Invoke
   `setup-git-hooks` from now on.
 
   A **deprecation stub remains at the old name until 0.2.0**, carrying no procedure — only a pointer
@@ -626,7 +626,7 @@ filling it.
   Roughly half the skill is manager-neutral. The practical effect of the old name was that a
   maintainer on an Elixir, Go or Rust project read "pre-commit", correctly inferred "that is the
   Python hook framework", and never reached the content that had nothing to do with it — the same
-  failure as ADR-0008's `oss-maintenance` install boundary, one level down.
+  failure as the `oss-maintenance` install boundary, one level down.
 
   **Splitting into `setup-pre-commit` + `setup-lefthook` was considered and rejected**: it would
   duplicate ~340 lines of manager-neutral content, and the manager-specific depth now lives in two
@@ -710,7 +710,7 @@ release rather than by reading the skills. Every claim verified against the inst
     Python, Node, Elixir), and four rules — build with the current version and never the floor,
     prove the floor in a separate job, record the intent **per call site**, and record the
     maintenance obligation. Its Validation Checklist is now runnable commands rather than prose
-    bullets, per workspace ADR-0009 (prefer a check that fails over a paragraph that instructs).
+    bullets, (prefer a check that fails over a paragraph that instructs).
   - `validate-quality-config` — new **Step 6: Validate Toolchain Floor vs Build Version**. Every
     other check in that skill asserts two values *agree*; this one asserts they *differ*, which is
     why it is easy to omit. It reports an error when CI builds at the declared floor, and warns on
@@ -829,8 +829,8 @@ release rather than by reading the skills. Every claim verified against the inst
 
 ### Added
 
-- New skill **`graduate-backlog`** (moved from `oss-maintenance`, now `project-maintenance-skills` —
-  workspace ADR-0008 + ADR-0007 amendment). Graduates an in-repo backlog (roadmap phases, sprint
+- New skill **`graduate-backlog`** (moved from `oss-maintenance`, now `project-maintenance-skills`).
+  Graduates an in-repo backlog (roadmap phases, sprint
   deliverables, ADRs) onto a forge issue tracker at a **thin-hybrid** default: milestones from open
   phases, back-linked issues from current-sprint deliverables, and a recorded Work-Organization
   Boundary ADR naming the single source of truth. Works on GitHub (`gh`), GitLab (`glab`), and
@@ -845,7 +845,7 @@ release rather than by reading the skills. Every claim verified against the inst
   driven by **team scale** — the same signal as the t0→t1 tier bump ("more than one contributor") —
   not by exposure. The old `Not for: Private projects` refusal is removed: a corporate team on an
   internal GitLab needs a board without ever open-sourcing. Exposure gates *compliance controls*,
-  not *work organization* (ADR-0006).
+  not *work organization*.
 - `wrapup-sprint` Step 7 and `bootstrap-project`'s roadmap "Tracker Boundary" template now reference
   `graduate-backlog` within this plugin rather than reaching into the maintenance plugin, resolving
   a dependency inversion: this plugin owned the tracker-boundary rule while the skill establishing
