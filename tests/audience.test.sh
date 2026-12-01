@@ -89,5 +89,13 @@ build; mkdir -p shots; printf 'png' > shots/a.png; printf -- '---\naudience: A1\
 t "outside the generated dir by default" 1 'shots/a.png: not under' $K
 t "--generated names another directory" 0 '!FAIL' $K --generated shots
 build; printf '![x](docs/media/generated/start.png)\n![y](nope.png)\n' > README.md; t "a README outside docs/ is scanned" 1 'README.md:2 embeds nope.png' $K
+# vendored and ignored directories are not the project's documentation
+build; mkdir -p deps/lib _build/x target/y .venv/z; for d in deps/lib _build/x target/y .venv/z; do printf '![z](missing.png)\n' > $d/README.md; done
+t "vendored dirs are skipped without git" 0 '!missing.png' $K
+build; mkdir -p deps/lib; printf '![z](missing.png)\n' > deps/lib/README.md; printf 'deps/\n' > .gitignore; git init -q . 2>/dev/null
+t "a git-ignored dir is skipped in a repository" 0 '!missing.png' $K
+printf '![w](nope2.png)\n' > fresh.md
+t "an untracked, not ignored page is still scanned" 1 'fresh.md:1 embeds nope2.png' $K
+rm -rf .git
 cd /; rm -rf "$T"
 echo "failures: $fails"; exit $fails

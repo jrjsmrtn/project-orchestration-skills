@@ -43,6 +43,15 @@ During development the patch level is bumped per change (`0.1.x`).
   `main`, and shows how to pin a tag. It also notes that `--all` installs the deprecated `setup-pre-commit`.
   Checked by installing into a scratch repository with `--agent opencode` and listing what `opencode debug skill` loads.
 
+### Fixed
+
+- **`check-audience-trace.sh` no longer reads vendored documentation.** Its media check walked every Markdown file
+  under the repository, so an Elixir project's git-ignored `deps/` produced failures for images in other people's
+  READMEs: five in one project and three in another, out of the five projects with a registry it was run against.
+  Inside a git repository it now scans what git tracks or would add, so an ignored directory is skipped. Outside one it
+  skips `deps`, `_build`, `target`, `.venv`, `venv`, `.tox`, `vendor` and `node_modules` by name. The test suite plants
+  a broken image in each case, and one case proves an untracked page is still scanned.
+
 ## [0.1.50] - 2026-11-30
 
 ### Added
