@@ -11,6 +11,7 @@ run() { # skill script-name suite mode(runner|path)
   [ $? -eq 0 ] || fails=$((fails + 1))
 }
 run setup-adrs check-adrs.sh adrs.test.sh runner
+run bootstrap-project check-audience-trace.sh audience.test.sh runner
 run bootstrap-project check-bootstrap.sh bootstrap.test.sh path
 run setup-container-security check-containerfile.sh containerfile.test.sh runner
 run harden-gitlab-ci check-gitlab-pins.sh gitlab.test.sh path

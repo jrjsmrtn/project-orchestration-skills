@@ -27,6 +27,12 @@ During development the patch level is bumped per change (`0.1.x`).
   `setup-architecture-as-code` scaffolds: the layout, the `just` recipes, and the loopback-only viewer. It follows the skill.
 - **`docs/presentation/container-security.md`: a thirteenth slide deck**, on the controls in `setup-container-security`:
   digest-pinned bases, verified fetches, non-root runtime, scanning, and `check-containerfile.sh`. It follows the skill.
+- **`bootstrap-project`: `scripts/check-audience-trace.sh`**, the check for what the skill said it did not do. It reads
+  `docs/reference/audience-registry.md` and fails when a Gherkin scenario carries no `@audience:ID` or an unknown one,
+  when a page in a Diátaxis quadrant has no `audience:` frontmatter or names an unknown ID, when an audience lacks an
+  artifact its registry row names, or when an embedded image or video does not resolve or is neither under the generated
+  directory nor marked `hand-made:`. Exit 2 means no registry, so nothing was checked. It has a test suite,
+  `tests/audience.test.sh`, in which each of the faults is planted and reported.
 
 ### Changed
 
