@@ -220,7 +220,15 @@ done <"$tmp/cov"
 [ "$covbad" -eq 0 ] && ok coverage "every audience has the artifacts its row names ($(grep -c '^HAVE' "$tmp/cov") found)"
 
 # ---------------------------------------------------------------- media: resolve, and generated or declared
-find . -type f -name '*.md' ! -path '*/node_modules/*' ! -path './.git/*' ! -path './vendor/*' | sed 's|^\./||' | sort >"$tmp/mds"
+# Inside a git repository, scan what git would track or add: ignored directories (deps/, _build/, target/ ...) hold
+# other people's documentation. Outside one, skip the usual dependency and build directories by name.
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git ls-files -co --exclude-standard -- '*.md' | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done | sort >"$tmp/mds"
+else
+  find . -type f -name '*.md' \
+    ! -path '*/node_modules/*' ! -path './.git/*' ! -path '*/vendor/*' ! -path '*/deps/*' ! -path '*/_build/*' \
+    ! -path '*/target/*' ! -path '*/.venv/*' ! -path '*/venv/*' ! -path '*/.tox/*' | sed 's|^\./||' | sort >"$tmp/mds"
+fi
 here=$(pwd -P)
 nmedia=0
 nremote=0
