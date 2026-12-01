@@ -6,6 +6,7 @@
 # Exit: 0 all signed | 1 unsigned or mismatched | 2 could not run (unresolvable range)
 # Contributors run none of the maintainer's hooks, so this is the enforcement point for PRs.
 # Merge commits are exempt: a merge certifies nothing about the merged work's authorship.
+# Bot authors (`…[bot]@users.noreply.github.com`) still need the trailer but not the address match.
 set -u
 BASE="${1:-}"
 HEAD_REF="${2:-HEAD}"
@@ -46,8 +47,9 @@ while IFS= read -r sha; do
   fi
   # Bots still need the trailer but are exempt from the author match: Dependabot signs as
   # `dependabot[bot] <support@github.com>` and authors as `…+dependabot[bot]@users.noreply.github.com`,
-  # so a strict match blocks every dependency PR.
-  case "$author" in *"[bot]"*) continue ;; esac
+  # so a strict match blocks every dependency PR. The exemption is that GitHub form only: an author address is
+  # whatever the committer set, and `[bot]` anywhere in it would otherwise switch the match off.
+  case "$author" in *"[bot]@users.noreply.github.com") continue ;; esac
   if ! printf '%s\n' "$signers" | grep -qiF "<$author>"; then
     echo "FAIL $(git rev-parse --short "$sha")  sign-off does not match author <$author> — $subject"
     bad=$((bad + 1))

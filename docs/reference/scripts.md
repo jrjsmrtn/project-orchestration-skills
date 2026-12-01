@@ -84,6 +84,7 @@ DCO gate for incoming changes: every non-merge commit in BASE..HEAD must carry a
 Exit: 0 all signed | 1 unsigned or mismatched | 2 could not run (unresolvable range)
 Contributors run none of the maintainer's hooks, so this is the enforcement point for PRs.
 Merge commits are exempt: a merge certifies nothing about the merged work's authorship.
+Bot authors (`…[bot]@users.noreply.github.com`) still need the trailer but not the address match.
 ```
 
 ## `check-gitlab-pins.sh`
@@ -116,6 +117,7 @@ From [`plan-sprint`](../../skills/plan-sprint/SKILL.md). [Source](../../skills/p
 Every row of the plan's "## De-risk" table must end in a verdict: viable, reshaped or rejected.
   usage: scripts/check-derisk.sh docs/sprints/sprint-NNNN-plan.md
 Exit: 0 section present, >=1 row, every row has a verdict | 1 otherwise | 2 no such file
+Windows line endings and spaces after a table row are ignored.
 ```
 
 ## `check-adrs.sh`

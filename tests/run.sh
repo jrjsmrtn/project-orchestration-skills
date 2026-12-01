@@ -16,7 +16,9 @@ run bootstrap-project check-bootstrap.sh bootstrap.test.sh path
 run setup-container-security check-containerfile.sh containerfile.test.sh runner
 run harden-gitlab-ci check-gitlab-pins.sh gitlab.test.sh path
 run setup-git-hooks check-hygiene.sh hygiene.test.sh runner
+run plan-sprint check-derisk.sh derisk.test.sh runner
 run harden-github-actions check-action-pins.sh action-pins.test.sh runner
+run harden-github-actions check-dco.sh dco.test.sh runner
 run validate-quality-config check-tool-pins.sh tool-pins.test.sh runner
 run validate-quality-config validate-quality-config.sh validate-quality-config.test.sh runner
 echo "== docs.test.sh"
