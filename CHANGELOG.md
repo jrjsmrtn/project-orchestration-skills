@@ -8,6 +8,17 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- **`plan-sprint`: a fourth De-risk verdict, `none`, for a deliverable with no premise to test.** The skill said to "say so in
+  a row" without saying what the row looks like, and `check-derisk.sh`'s "no rows" message suggested a `none: <reason>`
+  row that the check itself rejected for having no verdict. The only form that passed was borrowing `viable`, which means
+  the probe confirmed the premise. `none` is now a verdict: the reason goes in the Premise cell, the skill defines it,
+  both plan templates list it, and the check's two messages name it. `none: <reason>` in a first cell is still not a
+  verdict, and neither is `nonexistent` or `none yet`. The suite has 36 cases. Of the 10 real plans that have a De-risk
+  section, the 5 that passed give identical output; the 5 that fail write De-risk as a bullet list, not a table, and
+  fail as before with the reworded message.
+
 ## [0.1.52] - 2026-12-01
 
 ### Added

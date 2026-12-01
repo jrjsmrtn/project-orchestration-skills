@@ -62,6 +62,8 @@ that would show it false — a command, a measurement, a throwaway script, thirt
 - **Reshaped** — the probe showed the real variable is something else. Plan the reshaped item.
 - **Rejected** — the probe showed it cannot or should not be done. Drop it from the plan, and annotate
   the backlog item with the result so it is not re-proposed.
+- **None** — there is no premise to test (a pure rename, a documented one-line fix). Plan it as written. The
+  verdict says no probe was run, which `viable` would not.
 
 Record each in the plan's **De-risk** section with the measurement, not an opinion. Observed once: an
 item to extend one construct to all five graph-shaped diagram types had sat plausible for two sprints.
@@ -69,8 +71,9 @@ Thirty minutes of measurement showed three of the five were structurally unreach
 *regressed* — and that the real variable was label length, so a redesign became one threshold constant.
 
 Where there is genuinely no premise to test (a pure rename, a documented one-line fix), say so in a
-row rather than omitting the section. Skipping the step silently and recording that it did not apply are
-different things, and only the second can be read back later.
+row with the verdict **none** and the reason in the Premise cell, rather than omitting the section. Skipping
+the step silently and recording that it did not apply are different things, and only the second can be read
+back later.
 
 ### Step 2: Choose Sprint Plan Format
 
@@ -105,7 +108,7 @@ Create `docs/sprints/sprint-NNNN-plan.md` (4-digit zero-padded, e.g., `sprint-00
 
 | Deliverable | Premise | Probe | Result | Verdict |
 |---|---|---|---|---|
-| 1 | [What must be true] | [Command or measurement] | [What it showed] | viable / reshaped / rejected |
+| 1 | [What must be true] | [Command or measurement] | [What it showed] | viable / reshaped / rejected / none |
 
 ## Deliverables
 
@@ -151,7 +154,7 @@ Create `docs/sprints/sprint-NNNN-plan.md` (4-digit zero-padded, e.g., `sprint-00
 
 | Story | Premise | Probe | Result | Verdict |
 |---|---|---|---|---|
-| N.1 | [What must be true] | [Command or measurement] | [What it showed] | viable / reshaped / rejected |
+| N.1 | [What must be true] | [Command or measurement] | [What it showed] | viable / reshaped / rejected / none |
 
 ## User Stories
 
