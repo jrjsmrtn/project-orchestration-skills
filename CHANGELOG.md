@@ -31,6 +31,11 @@ During development the patch level is bumped per change (`0.1.x`).
 ### Changed
 
 - **The public changelog no longer names a private repository or cites numbered decision records** that live in the maintainer's own workspace. The entries now say what the rule is.
+- **The README's install instructions for other agents are corrected, and opencode is listed.** The command now names
+  the agent with `--agent`, because `gh skill install` run non-interactively defaults to GitHub Copilot, not the host
+  it finds. The README now says the repository publishes tags but no GitHub Releases, so an unpinned install takes
+  `main`, and shows how to pin a tag. It also notes that `--all` installs the deprecated `setup-pre-commit`.
+  Checked by installing into a scratch repository with `--agent opencode` and listing what `opencode debug skill` loads.
 
 ## [0.1.50] - 2026-11-30
 
