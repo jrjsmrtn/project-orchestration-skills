@@ -10,6 +10,16 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- **A documentation site, built and deployed by a `Pages` workflow.** `site/build.mjs` renders every page under `docs/`
+  to HTML, with Mermaid blocks drawn by Pele, and builds the thirteen decks. It fails on a relative link or anchor
+  that does not resolve, and links to files outside `docs/` point at the repository on GitHub. The workflow builds on
+  every pull request that touches the docs and deploys from `main` only. Its actions are pinned to commit SHAs
+  and it runs with read-only permissions, except the deploy job. `just site` runs the same build.
+- **The `throughline-dark` Marp theme is now vendored** in `docs/presentation/theme/`, with a note on its Apache-2.0
+  origin, so the decks build without the author's unpublished theme project. `THROUGHLINE=…` still selects another
+  checkout's theme. The output with the vendored copy is byte-identical to the build from the checkout.
+- Known, and left alone: `npm audit` reports `basic-ftp` through `marp-cli`'s browser downloader, which the HTML build does
+  not run. The only offered fix downgrades `marp-cli` to 0.12.1.
 - **`docs/presentation/hardening-github-actions.md`: an eleventh slide deck**, on the controls in `harden-github-actions`:
   pin every action, least-privilege tokens, verified installs, the one SLSA-generator exception, and the
   `check-action-pins.sh` check. It follows the skill.
@@ -17,6 +27,10 @@ During development the patch level is bumped per change (`0.1.x`).
   `setup-architecture-as-code` scaffolds: the layout, the `just` recipes, and the loopback-only viewer. It follows the skill.
 - **`docs/presentation/container-security.md`: a thirteenth slide deck**, on the controls in `setup-container-security`:
   digest-pinned bases, verified fetches, non-root runtime, scanning, and `check-containerfile.sh`. It follows the skill.
+
+### Changed
+
+- **The public changelog no longer names a private repository or cites numbered decision records** that live in the maintainer's own workspace. The entries now say what the rule is.
 
 ## [0.1.50] - 2026-11-30
 

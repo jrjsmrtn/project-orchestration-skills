@@ -1,0 +1,11 @@
+{
+  "name": "po-docs-site",
+  "private": true,
+  "description": "Build-only: renders docs/ and the slide decks to a static site. Not shipped with the plugin.",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@marp-team/marp-cli": "4.2.3",
+    "marked": "18.2.1"
+  }
+}

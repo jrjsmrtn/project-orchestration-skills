@@ -43,17 +43,30 @@ Read them in this order, or jump to the one you need.
 
 ## Build a deck
 
-The decks use the `throughline-dark` Marp theme, from the author's throughline project, which is not
-published. `THROUGHLINE` below is a checkout of it, and the build reads `dist/marp/<theme>.css` from
-there. A ` ```mermaid ` block in a deck is rendered to SVG by [Pele](https://github.com/obsidianmd/pele), which the diagram
-test already installs.
+The decks use the `throughline-dark` Marp theme. A copy of it is in [`theme/`](theme/README.md), so a deck builds
+without the project it came from. A ` ```mermaid ` block in a deck is rendered to SVG by
+[Pele](https://github.com/obsidianmd/pele), which the diagram test already installs. You need `marp` on your
+`PATH`, or run `npm ci --ignore-scripts --prefix site` and put `site/node_modules/.bin` on it.
 
 ```bash
 npm ci --ignore-scripts --prefix tests/diagrams
-THROUGHLINE=/path/to/throughline node docs/presentation/build.mjs docs/presentation/context-management.md
+node docs/presentation/build.mjs docs/presentation/context-management.md
 ```
 
-This writes `context-management.html` beside the source. The HTML is not committed.
+This writes `context-management.html` beside the source. The HTML is not committed. To use a newer theme from a
+checkout of the author's own theme project instead, set `THROUGHLINE=/path/to/that/checkout`.
 
 With [`just`](https://just.systems) installed, `just deck docs/presentation/context-management.md` runs the same
-command, with `THROUGHLINE` taken from your environment.
+command.
+
+## Build the whole site
+
+```bash
+npm ci --ignore-scripts --prefix tests/diagrams
+npm ci --ignore-scripts --prefix site
+node site/build.mjs
+```
+
+This writes every page under `docs/` and every deck to `site/_site/`, and fails on a relative link or anchor that
+does not resolve. The `Pages` workflow runs the same command on every pull request that touches `docs/` or
+`site/`, and deploys it to GitHub Pages from `main`.
