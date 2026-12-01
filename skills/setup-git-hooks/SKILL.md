@@ -142,6 +142,21 @@ grep -oE '(gofmt|go vet|go test|ruff|mix format|cargo fmt)[^"]*' .github/workflo
 
 > **Pattern Reference**: See [CONSISTENT-QUALITY-GATES](https://github.com/jrjsmrtn/ai-assisted-project-orchestration/blob/develop/docs/patterns/quality/consistent-quality-gates.md)
 
+**If the project has an audience registry** (`docs/reference/audience-registry.md`), the page also needs frontmatter
+naming the audience it serves, because `bootstrap-project`'s `scripts/check-audience-trace.sh` fails a page under
+`docs/reference/` that has none. Read the IDs and audiences from the table under `## Audiences`, **ask the user
+which audience the page serves** — the registry belongs to the project, so do not pick one — and put the ID first:
+
+```yaml
+---
+audience: A7
+---
+# Quality Configuration
+```
+
+**With no registry, write no frontmatter** and do not invent an ID. If a registry is added later, that check names
+this page; add the line then.
+
 ### Step 1: Create .editorconfig
 
 Create `.editorconfig` matching the quality-configuration:
@@ -1003,7 +1018,7 @@ Harden this job (SHA-pin the actions, `permissions: contents: read`) with `harde
 ## Outputs
 
 This skill creates:
-- [ ] `docs/reference/quality-configuration.md` (single source of truth)
+- [ ] `docs/reference/quality-configuration.md` (single source of truth; with an `audience:` line when a registry exists)
 - [ ] `.editorconfig` (editor formatting)
 - [ ] `.lefthook.yml` or `.pre-commit-config.yaml` (two-stage hook configuration)
 - [ ] `.gitleaks.toml` (project-specific allowlist, if needed)

@@ -42,6 +42,11 @@ During development the patch level is bumped per change (`0.1.x`).
   it finds. The README now says the repository publishes tags but no GitHub Releases, so an unpinned install takes
   `main`, and shows how to pin a tag. It also notes that `--all` installs the deprecated `setup-pre-commit`.
   Checked by installing into a scratch repository with `--agent opencode` and listing what `opencode debug skill` loads.
+- **`setup-git-hooks`: the quality-configuration page now names its audience when the project has a registry.** Step 0
+  creates `docs/reference/quality-configuration.md`, which `check-audience-trace.sh` failed for lack of an `audience:`
+  line in four of the five projects with a registry. When `docs/reference/audience-registry.md` exists, the skill now
+  asks which audience the page serves and writes that ID as frontmatter; with no registry it writes none and invents
+  no ID. Checked on a copy of one project's docs: the page's failure disappears with a valid ID and stays with an unknown one.
 
 ### Fixed
 
