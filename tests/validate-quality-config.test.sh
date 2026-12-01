@@ -22,7 +22,15 @@ mk; t "the report names every check that passed" 0 '✓ quality-configuration.md
 mk; rm docs/reference/quality-configuration.md; t "no quality-configuration.md" 1 '✗ quality-configuration.md exists' V
 mk; rm docs/reference/quality-configuration.md; t "a failure is followed by the summary" 1 'Errors: 1' V
 mk; rm .editorconfig; t "no .editorconfig" 1 '✗ .editorconfig exists' V
-mk; rm .pre-commit-config.yaml; t "no .pre-commit-config.yaml" 1 '✗ .pre-commit-config.yaml exists' V
+mk; rm .pre-commit-config.yaml; t "no hook configuration at all" 1 '✗ a hook configuration exists' V
+mk; rm .pre-commit-config.yaml; t "the line says which names are accepted" 1 'pre-commit-config.yaml or lefthook' V
+mk; t "the passing line names the file it found" 0 '✓ a hook configuration exists \(.pre-commit-config.yaml\)' V
+for n in lefthook.yml lefthook.yaml lefthook.json lefthook.toml .lefthook.yml .lefthook.yaml .lefthook.json .lefthook.toml .config/lefthook.yml; do
+  mk; rm .pre-commit-config.yaml; mkdir -p "$(dirname "$n")"; : > "$n"; t "good: lefthook alone, as $n" 0 "✓ a hook configuration exists \\($n\\)" V
+done
+mk; rm .pre-commit-config.yaml; : > lefthook-local.yml; t "lefthook-local.yml alone is a personal override, not the project's" 1 '✗ a hook configuration exists' V
+mk; : > lefthook.yml; t "both managers present is fine" 0 'Validation PASSED' V
+mk; rm .pre-commit-config.yaml; : > lefthook.yml; rm .editorconfig; t "a lefthook project still fails a real fault" 1 '✗ .editorconfig exists' V
 mk; rm .editorconfig .pre-commit-config.yaml; t "two missing files are both counted" 1 'Errors: 2' V
 mk; gomod; wf '        go-version: x
         version: 1.22'; t "CI builds at the declared floor" 1 'CI builds at the declared floor \(1.22\)' V

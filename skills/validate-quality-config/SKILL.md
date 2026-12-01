@@ -312,6 +312,10 @@ The all-in-one check:
 
 The script is [`scripts/validate-quality-config.sh`](scripts/validate-quality-config.sh), in this skill's directory. Copy it into the project as `scripts/validate-quality-config.sh` rather than retyping it, and run it from the repository root.
 
+It accepts either hook manager's configuration: `.pre-commit-config.yaml`, or lefthook's (`lefthook.yml` or
+`.lefthook.yml`, and the other names its header lists). The cross-check commands earlier in this skill read
+`.pre-commit-config.yaml`; in a lefthook project, read the same facts from its `run:` commands instead.
+
 ## Outputs
 
 This skill produces:

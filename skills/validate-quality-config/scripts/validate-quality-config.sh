@@ -4,8 +4,9 @@
 #   exit:  0 no check failed | 1 at least one failed. Warnings are counted and printed but never fail the run.
 #   It prints one line per check, then "Errors: N", "Warnings: N" and "Validation PASSED" or "Validation FAILED".
 # It checks:
-#   - docs/reference/quality-configuration.md, .editorconfig and .pre-commit-config.yaml exist. A project that
-#     uses lefthook alone has no .pre-commit-config.yaml and fails that line;
+#   - docs/reference/quality-configuration.md and .editorconfig exist, and so does a hook configuration: either
+#     .pre-commit-config.yaml, or lefthook's lefthook.{yml,yaml,json,toml}, the same with a leading dot, or
+#     .config/lefthook.yml. lefthook-local.* is a personal override and does not count;
 #   - Go only, when go.mod has a `go` directive: no workflow under .github/workflows/ sets a `version:` (or
 #     `go-version:`) equal to that floor, because CI must build with the current toolchain; and a warning when more
 #     than one call site reads the toolchain from a manifest (`version-file`);
@@ -53,7 +54,20 @@ echo ""
 # Check reference exists
 check "[ -f docs/reference/quality-configuration.md ]" "quality-configuration.md exists"
 check "[ -f .editorconfig ]" ".editorconfig exists"
-check "[ -f .pre-commit-config.yaml ]" ".pre-commit-config.yaml exists"
+# Either hook manager's configuration will do. lefthook-local.* is a personal override, so it does not count.
+hook_cfg=
+for f in .pre-commit-config.yaml lefthook.yml lefthook.yaml lefthook.json lefthook.toml \
+  .lefthook.yml .lefthook.yaml .lefthook.json .lefthook.toml .config/lefthook.yml; do
+  if [ -f "$f" ]; then
+    hook_cfg=$f
+    break
+  fi
+done
+if [ -n "$hook_cfg" ]; then
+  check "true" "a hook configuration exists ($hook_cfg)"
+else
+  check "false" "a hook configuration exists (.pre-commit-config.yaml or lefthook.yml: none found)"
+fi
 
 echo ""
 echo "Checking value consistency..."
