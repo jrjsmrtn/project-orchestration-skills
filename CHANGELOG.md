@@ -8,6 +8,17 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`setup-git-hooks`: the check that a gate fails without its tool now proves what it claims.** The Validation block ran
+  `PATH=/tmp/bare:/usr/bin:/bin lefthook run pre-push` without making `/tmp/bare`, so `lefthook` itself was off `PATH` and
+  the run exited 127: non-zero, for the wrong reason. The skill's own section made the symlink but told the reader to
+  look for "not found … BLOCKED", and the 127 failure prints `lefthook: command not found`, which also contains
+  "not found". Both now assert exit 1 and the gate's own `BLOCKED` line, and say that 127 means lefthook was not
+  found. It also notes that a repository with no commit fails earlier with `Not a valid object name HEAD`.
+  Measured on lefthook 2.2.4 with a gate that needs `shellcheck`: the control passes, the old Validation line exits 127
+  with no `BLOCKED` line, and the corrected block exits 1 with it.
+
 ## [0.1.51] - 2026-12-01
 
 ### Added

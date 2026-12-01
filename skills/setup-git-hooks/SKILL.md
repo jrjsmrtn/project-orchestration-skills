@@ -496,9 +496,16 @@ Run the hook with the tool off `PATH` and require a non-zero exit **and** the me
 ```bash
 # lefthook itself must stay reachable; everything else is stripped.
 mkdir -p /tmp/bare && ln -sf "$(command -v lefthook)" /tmp/bare/lefthook
-PATH=/tmp/bare:/usr/bin:/bin lefthook run pre-push
-echo "exit $?"        # expect non-zero, and "not found … BLOCKED" in the output
+out=$(PATH=/tmp/bare:/usr/bin:/bin lefthook run pre-push 2>&1); rc=$?
+echo "exit $rc"       # expect 1, not 127
+echo "$out" | grep BLOCKED   # the gate's own message, from need()
 ```
+
+Check both. Exit 127 means `lefthook` was not found, so no gate ran and the failure proves nothing; the
+output then says `lefthook: command not found`, which also contains "not found", so match on `BLOCKED`,
+never on "not found" alone. The strip must remove a tool the gate needs, one that is off the stripped `PATH`
+(`/usr/bin:/bin`), such as a MacPorts or Homebrew binary. A repository with no commit yet fails earlier, with
+`fatal: Not a valid object name HEAD`; commit once first.
 
 If the exit is 0, a silent-skip form is still in the config: `grep -rnE 'skipping|not installed' .lefthook* lefthook.yml scripts`.
 
@@ -1047,8 +1054,9 @@ lefthook run pre-commit          # or: pre-commit run --all-files
 # Test Stage 2 (pre-push)
 lefthook run pre-push            # or: pre-commit run --all-files --hook-stage pre-push
 
-# Prove each gate can fail: run it with its tool off PATH (see "A gate whose tool is missing")
-PATH=/tmp/bare:/usr/bin:/bin lefthook run pre-push; echo "exit $?"   # expect non-zero
+# Prove each gate can fail: run it with its tool off PATH. Follow "Verify it by taking the tool away"
+# under "A gate whose tool is missing must fail, not skip": it makes the /tmp/bare symlink first and expects exit 1
+# and the gate's BLOCKED message. Without the symlink, lefthook is off PATH and the run exits 127.
 
 # Verify timing
 time lefthook run pre-commit     # Should be <30s
