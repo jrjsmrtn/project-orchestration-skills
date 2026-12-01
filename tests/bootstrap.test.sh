@@ -63,6 +63,14 @@ t "bad arg" 2 'usage' $K t9
 mv CLAUDE.md C.bak; t "no CLAUDE.md and no tier arg -> 2" 2 'tier unknown' $K; t "no CLAUDE.md with t0 -> FAIL" 1 'CLAUDE.md is missing' $K t0; mv C.bak CLAUDE.md
 sed -i.b 's/^Current tier: \*\*t2\*\*/Current tier: **t1**/' CLAUDE.md; t "tier line disagrees with arg" 1 "does not state 'Current tier: \*\*t2" $K t2; rs
 sed -i.b 's/^- \*\*Tier\*\*: t2/- **Tier**: t1/' CLAUDE.md; t "Context Tier disagrees" 1 'Project Context says Tier: t1' $K; rs
+# Quick Commands must name commands that run: no <placeholder>/ path, no script that is not in the project
+qc(){ printf '\n## Quick Commands\n\n```bash\n%s\n```\n' "$1" >> CLAUDE.md; }
+mkdir -p scripts; : > scripts/check-bootstrap.sh; qc 'scripts/check-bootstrap.sh'; t "good: Quick Commands names the script that is there" 0 '!FAIL' $K; rs
+qc '<project-orchestration-skills>/skills/bootstrap-project/scripts/check-bootstrap.sh'; t "Quick Commands runs a <placeholder>/ path" 1 'placeholder path' $K; rs
+qc '$ <plugin-dir>/check.sh'; t "a <placeholder>/ path after a prompt" 1 'placeholder path' $K; rs
+qc 'scripts/check-bootstrap.sh'; t "Quick Commands names a script that is not in the project" 1 'names scripts/check-bootstrap.sh, which is not' $K; rs
+qc 'gh repo view <owner>/<repo>'; t "good: <owner>/<repo> as an argument, mid-line" 0 '!placeholder path' $K; rs
+printf '\nRun <project-orchestration-skills>/skills/x.sh once.\n' >> CLAUDE.md; t "good: a placeholder in prose, outside a fence" 0 '!placeholder path' $K; rs
 git commit -q --amend -m "initial commit" ; t "no conventional commit" 1 'no commit subject is a conventional' $K; rs
 printf '.env\n' > .gitignore; t ".gitignore gaps" 1 'does not ignore: .*CLAUDE.local.md' $K; rs
 rm .gitignore; t "no .gitignore" 1 '.gitignore is missing' $K; rs

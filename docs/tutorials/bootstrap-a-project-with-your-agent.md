@@ -84,6 +84,10 @@ generated `CLAUDE.md` held a placeholder path, `<project-orchestration-skills>/s
 That is not a command you can run. Once the script is in `scripts/`, change that line to
 `scripts/check-bootstrap.sh`, or ask the agent to.
 
+Releases after 0.1.51 tell the agent to leave that line out when the copy did not happen, and the check fails a
+`CLAUDE.md` whose Quick Commands start a command with a `<placeholder>/` path, or name `scripts/check-bootstrap.sh`
+when the project does not have it. With 0.1.51 or earlier, look for such a line yourself.
+
 ## 5. Read what it made
 
 Open `CLAUDE.md`. In the run this page is based on it held these sections:

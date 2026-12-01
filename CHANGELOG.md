@@ -10,6 +10,14 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Fixed
 
+- **`bootstrap-project`: the generated CLAUDE.md no longer ends up with an unrunnable check command.** In a real headless
+  run at t0 the copy of `check-bootstrap.sh` into the project was blocked, and the Quick Commands section was left
+  holding `<project-orchestration-skills>/skills/bootstrap-project/scripts/check-bootstrap.sh`, a path no one can run. The
+  skill now says what to write: `scripts/check-bootstrap.sh` once the copy exists, and nothing when it does not.
+  `check-bootstrap.sh` also fails, at t0, on a command in a CLAUDE.md code fence that starts with a `<placeholder>/` path,
+  and on one that names `scripts/check-bootstrap.sh` when the project lacks it. A `<owner>/<repo>` argument inside a
+  command, and a placeholder in prose, are not flagged. Against the five projects with a registry and this repository,
+  the new check changed no result.
 - **`setup-git-hooks`: the check that a gate fails without its tool now proves what it claims.** The Validation block ran
   `PATH=/tmp/bare:/usr/bin:/bin lefthook run pre-push` without making `/tmp/bare`, so `lefthook` itself was off `PATH` and
   the run exited 127: non-zero, for the wrong reason. The skill's own section made the symlink but told the reader to
