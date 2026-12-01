@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.52] - 2026-12-01
+
 ### Added
 
 - **The first test suites for `check-dco.sh` and `check-derisk.sh`**, the last two shipped scripts without one, so every
