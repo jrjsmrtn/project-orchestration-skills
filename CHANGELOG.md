@@ -8,6 +8,13 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Added
+
+- **The first test suites for `check-dco.sh` and `check-derisk.sh`**, the last two shipped scripts without one, so every
+  shipped script now has a suite wired into `tests/run.sh`:
+  `tests/dco.test.sh` (25 cases) and `tests/derisk.test.sh` (26). Each plants one fault in a throwaway repository or plan
+  and asserts the exit code and the message. Writing them found the two fixes below.
+
 ### Changed
 
 - **`validate-quality-config.sh` accepts either hook manager.** It required `.pre-commit-config.yaml`, so a project that
@@ -19,6 +26,15 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Fixed
 
+- **`check-dco.sh`: `[bot]` anywhere in an author's address no longer exempts the commit from the sign-off match.** A commit
+  whose author address merely contained `[bot]`, such as `eve+[bot]x@example.com`, passed with a sign-off by anyone. The
+  exemption now matches the GitHub form the script's own comment describes, `…[bot]@users.noreply.github.com`; a bot
+  still needs the trailer. The author address is whatever the committer set, so this guards against an accident more
+  than a forgery. Real Dependabot commits in two repositories keep passing the exemption.
+- **`check-derisk.sh`: a table separator with a trailing space, or a plan with Windows line endings, no longer fails.** The
+  separator row was read as a data row and reported as "without a verdict", so a well-formed table failed, and with
+  CRLF every row did. It now drops carriage returns and allows spaces after the separator. Output is unchanged on all
+  80 real sprint plans.
 - **`validate-quality-config.sh` no longer fails every project without a `go.mod`, and its header says what it does.** The
   line that reads the Go floor ended the script under `set -e` when there was no `go.mod`, so a non-Go project exited
   1 after the file checks with no `Errors:` line and no verdict, even with every file present. Found by running it on

@@ -2,6 +2,7 @@
 # Every row of the plan's "## De-risk" table must end in a verdict: viable, reshaped or rejected.
 #   usage: scripts/check-derisk.sh docs/sprints/sprint-NNNN-plan.md
 # Exit: 0 section present, >=1 row, every row has a verdict | 1 otherwise | 2 no such file
+# Windows line endings and spaces after a table row are ignored.
 set -u
 f="${1:-}"
 [ -f "$f" ] || {
@@ -12,7 +13,7 @@ grep -q '^## De-risk' "$f" || {
   echo "FAIL: $f has no '## De-risk' section" >&2
   exit 1
 }
-rows=$(awk '/^## De-risk/{s=1;next} /^## /{s=0} s && /^\|/ && !/^\|[-: |]+\|$/' "$f" | tail -n +2) # drop the header row
+rows=$(tr -d '\r' <"$f" | awk '/^## De-risk/{s=1;next} /^## /{s=0} s && /^\|/ && !/^\|[-: |]+\|[[:space:]]*$/' | tail -n +2) # drop the header row
 [ -n "$rows" ] || {
   echo "FAIL: '## De-risk' has no rows — state one, or 'none: <reason>' as a row" >&2
   exit 1
