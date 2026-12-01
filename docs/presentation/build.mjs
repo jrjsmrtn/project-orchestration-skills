@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Georges Martin <jrjsmrtn@gmail.com>
 // SPDX-License-Identifier: MIT
-// usage: THROUGHLINE=/path/to/throughline node build.mjs DECK.md
+// usage: node build.mjs DECK.md              uses the theme vendored in ./theme
+//        THROUGHLINE=/path/to/throughline node build.mjs DECK.md      uses that checkout's dist/marp instead
 // Renders each ```mermaid block in a Marp deck to inline SVG with Pele, then runs Marp with the
 // throughline theme named in the deck's front matter. Writes DECK.html beside the source.
 // Needs: `npm ci --ignore-scripts --prefix tests/diagrams` (Pele) and `marp` on PATH.
@@ -13,10 +14,11 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const deck = process.argv[2];
 const throughline = process.env.THROUGHLINE;
-if (!deck || !throughline) {
-  console.error('usage: THROUGHLINE=/path/to/throughline node build.mjs DECK.md');
+if (!deck) {
+  console.error('usage: [THROUGHLINE=/path/to/throughline] node build.mjs DECK.md');
   process.exit(2);
 }
+const themeDir = throughline ? join(throughline, 'dist/marp') : join(here, 'theme');
 const { render } = await import(join(here, '../../tests/diagrams/node_modules/pele/dist/pele.js'));
 
 const text = readFileSync(deck, 'utf8');
@@ -36,7 +38,7 @@ try {
   const md = join(tmp, 'deck.md');
   writeFileSync(md, out);
   const html = resolve(deck).replace(/\.md$/, '.html');
-  execFileSync('marp', ['--no-stdin', '--theme', join(throughline, 'dist/marp', `${theme}.css`), '--html', md, '-o', html], { stdio: 'inherit' });
+  execFileSync('marp', ['--no-stdin', '--theme', join(themeDir, `${theme}.css`), '--html', md, '-o', html], { stdio: 'inherit' });
   console.log(`ok    ${html} (${blocks} diagram(s))`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });

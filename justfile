@@ -24,6 +24,12 @@ setup:
 reference:
     tests/gen-script-reference.sh > docs/reference/scripts.md
 
-# build a slide deck to HTML; set THROUGHLINE to a checkout of the theme project
+# build a slide deck to HTML with the vendored theme (set THROUGHLINE to use another checkout's)
 deck file:
     node docs/presentation/build.mjs {{ file }}
+
+# build the whole documentation site into site/_site
+site:
+    npm ci --ignore-scripts --prefix tests/diagrams
+    npm ci --ignore-scripts --prefix site
+    node site/build.mjs

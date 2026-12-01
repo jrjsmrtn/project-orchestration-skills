@@ -80,6 +80,12 @@ Slide decks, outside the four quadrants. See [presentations](presentation/README
   skills point at them, and what `check-adrs.sh` tests.
 - [Development best practices](presentation/development-best-practices.md) — the twelve practices in ADR-0002,
   and how the quality skills turn them into gates.
+- [Hardening GitHub Actions](presentation/hardening-github-actions.md) — pin, minimise, verify, and the check that
+  resolves every pin's comment.
+- [Architecture as code](presentation/architecture-as-code.md) — a C4 model in the Structurizr DSL, and how
+  `setup-architecture-as-code` lays it out.
+- [Container security](presentation/container-security.md) — pin, verify, minimise, drop privileges, scan, and the
+  check behind it.
 
 ## Elsewhere
 

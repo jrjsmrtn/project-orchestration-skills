@@ -23,3 +23,7 @@ node_modules/
 
 # Built decks
 docs/presentation/*.html
+
+# Built site and its dependencies
+site/_site/
+site/node_modules/
