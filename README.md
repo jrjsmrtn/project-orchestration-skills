@@ -15,15 +15,19 @@ Install via the [jrjsmrtn-skills](https://github.com/jrjsmrtn/jrjsmrtn-skills) m
 /plugin install github:jrjsmrtn/jrjsmrtn-skills
 ```
 
-### Other agents (Copilot CLI, Cursor, Codex, Gemini CLI, Antigravity, Goose, …)
+### Other agents (Copilot CLI, Cursor, Codex, Gemini CLI, Antigravity, opencode, Goose, …)
 
-Use the GitHub CLI (`gh` ≥ 2.90.0) — it auto-detects the agent host and installs into the right skills directory:
+Use the GitHub CLI (`gh` ≥ 2.90.0). Name your agent with `--agent`; run non-interactively, `gh` defaults to GitHub Copilot:
 
 ```
-gh skill install jrjsmrtn/project-orchestration-skills
+gh skill install jrjsmrtn/project-orchestration-skills --all --agent opencode
 ```
 
-Pin a single skill or version: `gh skill install jrjsmrtn/project-orchestration-skills <skill-name>[@v<version>]`. Update later with `gh skill update --all`.
+At project scope, opencode, Copilot, Cursor, Codex, Gemini CLI, Antigravity, Amp, Cline and Warp share `.agents/skills`, so one install serves all of them. `gh skill install --help` lists every `--agent` value.
+
+This repository publishes version tags but no GitHub Releases, so `gh` installs the current `main`, not a tagged version. To get a tagged version, pin it: `gh skill install jrjsmrtn/project-orchestration-skills <skill-name>@v<version>`, for example `setup-adrs@v0.1.50`. Update later with `gh skill update --all`.
+
+`--all` also installs `setup-pre-commit`, a deprecated redirect to `setup-git-hooks`. To pick skills, name them instead of passing `--all`.
 
 For [Mistral Vibe](https://mistral.ai/products/vibe) (not yet in `gh skill`'s host detection), pass `--dir`:
 
