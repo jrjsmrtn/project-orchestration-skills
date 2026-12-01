@@ -58,6 +58,13 @@ else
   else bad t0 "CLAUDE.md does not state 'Current tier: **$tier**' under ## Project Tier"; fi
   ctx=$(sed -nE 's/^- \*\*Tier\*\*: *(t[012]).*/\1/p' CLAUDE.md | head -1)
   if [ -n "$ctx" ] && [ "$ctx" != "$tier" ]; then bad t0 "CLAUDE.md Project Context says Tier: $ctx but the tier is $tier"; fi
+  # A command in a code fence must be one a person can run: not a <placeholder>/ path, and not a script the project lacks.
+  fenced=$(awk '/^[[:space:]]*```/ { f = !f; next } f' CLAUDE.md)
+  ph=$(printf '%s\n' "$fenced" | grep -E '^[[:space:]]*(\$[[:space:]]+)?<[A-Za-z][A-Za-z0-9_-]*>/' | head -1)
+  if [ -n "$ph" ]; then bad t0 "CLAUDE.md runs a placeholder path: ${ph#"${ph%%[![:space:]]*}"}"; fi
+  if printf '%s\n' "$fenced" | grep -q 'scripts/check-bootstrap\.sh' && [ ! -f scripts/check-bootstrap.sh ]; then
+    bad t0 "CLAUDE.md names scripts/check-bootstrap.sh, which is not in the project: copy the script there, or drop the line"
+  fi
 fi
 
 # .gitignore, judged by itself in a scratch repository: your global excludes file is not the project's

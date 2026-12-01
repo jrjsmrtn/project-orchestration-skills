@@ -756,10 +756,17 @@ with what CLAUDE.md declares is itself a failure.
 
 The script is [`scripts/check-bootstrap.sh`](scripts/check-bootstrap.sh), in this skill's directory. Copy it into the project as `scripts/check-bootstrap.sh` rather than retyping it, and run it from the repository root.
 
+Once the copy exists, add `scripts/check-bootstrap.sh` to the Quick Commands in CLAUDE.md. **If the copy did not
+happen** (the write was blocked or declined), run the script from this skill's directory, say so, and write
+nothing about it in Quick Commands: not a path into the plugin directory, which differs per installation, and not a
+`<placeholder>/…` path, which no one can run. The check fails CLAUDE.md in both cases, and when Quick Commands names
+`scripts/check-bootstrap.sh` while the project does not have it.
+
 Exit codes: **0** every check passed; **1** at least one failed (each line names its tier); **2** the tier
 could not be determined. It checks, by tier:
 
-- **t0**: at least one conventional commit; CLAUDE.md states the tier and its Project Context agrees;
+- **t0**: at least one conventional commit; CLAUDE.md states the tier and its Project Context agrees, and no command
+  in one of its code fences starts with a `<placeholder>/` path or names a `scripts/check-bootstrap.sh` the project lacks;
   `.gitignore` covers `.env`, `*.pem`, `*.key`, `credentials.json` and `CLAUDE.local.md` — judged
   by the file alone in a scratch repository, because your own global excludes file is not the project's.
 - **t1**: `CHANGELOG.md` with `[Unreleased]`; `main` and `develop`; ADR-0001 to 0003 (and 0004 when the
