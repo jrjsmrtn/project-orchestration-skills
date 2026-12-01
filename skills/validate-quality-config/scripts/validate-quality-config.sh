@@ -1,6 +1,22 @@
 #!/bin/bash
-# Validate quality configuration consistency
-# Usage: ./scripts/validate-quality-config.sh
+# scripts/validate-quality-config.sh — the mechanical half of validate-quality-config's Validation.
+#   usage: scripts/validate-quality-config.sh        no arguments; run from the repository root
+#   exit:  0 no check failed | 1 at least one failed. Warnings are counted and printed but never fail the run.
+#   It prints one line per check, then "Errors: N", "Warnings: N" and "Validation PASSED" or "Validation FAILED".
+# It checks:
+#   - docs/reference/quality-configuration.md, .editorconfig and .pre-commit-config.yaml exist. A project that
+#     uses lefthook alone has no .pre-commit-config.yaml and fails that line;
+#   - Go only, when go.mod has a `go` directive: no workflow under .github/workflows/ sets a `version:` (or
+#     `go-version:`) equal to that floor, because CI must build with the current toolchain; and a warning when more
+#     than one call site reads the toolchain from a manifest (`version-file`);
+#   - when scripts/check-tool-pins.sh is present and executable: it is run on `reuse` and `gitleaks`, and any
+#     non-zero status from it (1 a floating or differing pin, 2 nothing found) counts as one failure.
+# Not checked here:
+#   - a toolchain floor for any ecosystem but Go (Python, Rust, Node, Elixir), or any other tool's pin;
+#   - that the values in .editorconfig, the linter configs and the hook configuration agree with the reference page,
+#     or that the page itself is right; the skill's Validation section lists those cross-checks, and this script
+#     has a place to add them where it says "Add technology-specific checks here";
+#   - that the hooks run, or that CI does.
 
 set -e
 
@@ -45,7 +61,8 @@ echo "Checking value consistency..."
 # Toolchain floor vs build version — the one check that asserts a DIFFERENCE.
 # See Step 6; this is the highest-value single check in the script, because getting it
 # wrong ships artifacts built on the least-patched runtime the project supports.
-floor=$(grep -m1 -oE '^go[[:space:]]+[0-9.]+' go.mod 2>/dev/null | grep -oE '[0-9.]+')
+# `|| true`: with no go.mod the pipeline fails, and under `set -e` that would end the script before its report.
+floor=$(grep -m1 -oE '^go[[:space:]]+[0-9.]+' go.mod 2>/dev/null | grep -oE '[0-9.]+' || true)
 if [ -n "$floor" ]; then
   if grep -rqE "version:[[:space:]]*\"?${floor}([^0-9.]|$)" .github/workflows/ 2>/dev/null; then
     echo "✗ CI builds at the declared floor ($floor)"

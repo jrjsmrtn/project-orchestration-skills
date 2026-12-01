@@ -10,6 +10,13 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Fixed
 
+- **`validate-quality-config.sh` no longer fails every project without a `go.mod`, and its header says what it does.** The
+  line that reads the Go floor ended the script under `set -e` when there was no `go.mod`, so a non-Go project exited
+  1 after the file checks with no `Errors:` line and no verdict, even with every file present. Found by running it on
+  four projects: two of them, both non-Go, hit it. It now reports and exits as the header says. The header was
+  three lines and now gives the usage, the exit codes, the three groups of checks and what is left out, including that a
+  project with lefthook and no `.pre-commit-config.yaml` fails that line. The script's first test suite,
+  `tests/validate-quality-config.test.sh`, plants each fault: 21 cases, and 10 of them fail on the old script.
 - **`bootstrap-project`: the generated CLAUDE.md no longer ends up with an unrunnable check command.** In a real headless
   run at t0 the copy of `check-bootstrap.sh` into the project was blocked, and the Quick Commands section was left
   holding `<project-orchestration-skills>/skills/bootstrap-project/scripts/check-bootstrap.sh`, a path no one can run. The
