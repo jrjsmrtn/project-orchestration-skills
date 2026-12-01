@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.51] - 2026-12-01
+
 ### Added
 
 - **A documentation site, built and deployed by a `Pages` workflow.** `site/build.mjs` renders every page under `docs/`
@@ -31,8 +33,10 @@ During development the patch level is bumped per change (`0.1.x`).
   `docs/reference/audience-registry.md` and fails when a Gherkin scenario carries no `@audience:ID` or an unknown one,
   when a page in a Diátaxis quadrant has no `audience:` frontmatter or names an unknown ID, when an audience lacks an
   artifact its registry row names, or when an embedded image or video does not resolve or is neither under the generated
-  directory nor marked `hand-made:`. Exit 2 means no registry, so nothing was checked. It has a test suite,
-  `tests/audience.test.sh`, in which each of the faults is planted and reported.
+  directory nor marked `hand-made:`. Exit 2 means no registry, so nothing was checked. Inside a git repository it reads
+  the Markdown git tracks or would add, so an ignored `deps/` is skipped; outside one it skips the usual dependency and
+  build directories by name. It has a test suite, `tests/audience.test.sh`, in which each of the faults is planted
+  and reported.
 
 ### Changed
 
@@ -47,15 +51,6 @@ During development the patch level is bumped per change (`0.1.x`).
   line in four of the five projects with a registry. When `docs/reference/audience-registry.md` exists, the skill now
   asks which audience the page serves and writes that ID as frontmatter; with no registry it writes none and invents
   no ID. Checked on a copy of one project's docs: the page's failure disappears with a valid ID and stays with an unknown one.
-
-### Fixed
-
-- **`check-audience-trace.sh` no longer reads vendored documentation.** Its media check walked every Markdown file
-  under the repository, so an Elixir project's git-ignored `deps/` produced failures for images in other people's
-  READMEs: five in one project and three in another, out of the five projects with a registry it was run against.
-  Inside a git repository it now scans what git tracks or would add, so an ignored directory is skipped. Outside one it
-  skips `deps`, `_build`, `target`, `.venv`, `venv`, `.tox`, `vendor` and `node_modules` by name. The test suite plants
-  a broken image in each case, and one case proves an untracked page is still scanned.
 
 ## [0.1.50] - 2026-11-30
 
