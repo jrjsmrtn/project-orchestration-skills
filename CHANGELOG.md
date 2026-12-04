@@ -8,6 +8,14 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **README: the Claude Code install command did not work.** It read `/plugin install github:jrjsmrtn/jrjsmrtn-skills`,
+  which names the marketplace where a plugin is expected. Run in the shell as `claude plugin install …` it exits 1,
+  "not found in any configured marketplace". The README now adds the marketplace and installs the plugin from it. Both
+  new commands, taken from the README, installed the plugin into an empty profile (Claude Code 2.1.336). The `/plugin`
+  form typed inside a session was not tried.
+
 ### Changed
 
 - **`plan-sprint`: a fourth De-risk verdict, `none`, for a deliverable with no premise to test.** The skill said to "say so in
