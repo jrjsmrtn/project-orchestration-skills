@@ -15,6 +15,9 @@ During development the patch level is bumped per change (`0.1.x`).
   "not found in any configured marketplace". The README now adds the marketplace and installs the plugin from it. Both
   new commands, taken from the README, installed the plugin into an empty profile (Claude Code 2.1.336). The `/plugin`
   form typed inside a session was not tried.
+- **CONTRIBUTING: the local development command did not work either.** `/plugin install /path/to/…`, run as
+  `claude plugin install <path>`, exits 1. It now says `claude --plugin-dir <clone>`, which in an empty profile listed
+  a clone as loaded, including a skill added only to that working copy.
 
 ### Changed
 
