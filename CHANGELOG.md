@@ -8,6 +8,13 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- **Tutorial "Bootstrap your first project with your agent": revised after two more runs**, on 2026-12-04 with 0.1.53.
+  Both wrote the check into the project as a third file, wrote no Development Practices section, and added a
+  `Co-Authored-By:` trailer. In both the copy command was refused by the run's permissions and the agent got the
+  script in another way, once without saying so. The page now has the reader compare the script with `cmp`.
+
 ## [0.1.53] - 2026-12-04
 
 ### Fixed
