@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.53] - 2026-12-04
+
 ### Fixed
 
 - **README: the Claude Code install command did not work.** It read `/plugin install github:jrjsmrtn/jrjsmrtn-skills`,
