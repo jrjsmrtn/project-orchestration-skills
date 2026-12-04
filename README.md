@@ -9,10 +9,12 @@ A Claude Code plugin providing skills for AI-assisted project orchestration, fol
 
 ### Claude Code
 
-Install via the [jrjsmrtn-skills](https://github.com/jrjsmrtn/jrjsmrtn-skills) marketplace:
+In your shell, add the [jrjsmrtn-skills](https://github.com/jrjsmrtn/jrjsmrtn-skills) marketplace, then install the
+plugin from it:
 
-```
-/plugin install github:jrjsmrtn/jrjsmrtn-skills
+```bash
+claude plugin marketplace add jrjsmrtn/jrjsmrtn-skills
+claude plugin install project-orchestration-skills@jrjsmrtn-skills
 ```
 
 ### Other agents (Copilot CLI, Cursor, Codex, Gemini CLI, Antigravity, opencode, Goose, …)

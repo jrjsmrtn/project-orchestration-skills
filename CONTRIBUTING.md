@@ -7,13 +7,15 @@ files, not compiled code.
 
 ## Development Setup
 
-Clone the repository and install the plugin locally to test changes:
+Clone the repository, then start Claude Code with your clone loaded as a plugin to test changes:
 
 ```bash
 git clone https://github.com/jrjsmrtn/project-orchestration-skills
-# then, inside Claude Code:
-/plugin install /path/to/project-orchestration-skills
+claude --plugin-dir "$PWD/project-orchestration-skills"
 ```
+
+The plugin is loaded from the directory for that session only, and nothing is installed. Run the second command
+from your project's folder with the clone's full path to try your changes there.
 
 Skills live under `skills/<skill-name>/SKILL.md`. Each skill is a self-contained Markdown
 file with YAML frontmatter.
