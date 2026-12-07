@@ -57,15 +57,7 @@ Three roles, and conflating them ships defects. Record all three even when two c
 | **Build** | [current] | [CI config] | what CI and releases are actually built with |
 | **Inherited** | [if any] | [sub-module manifest] | a floor a dependency forces on you, not one you chose |
 
-Per ecosystem, the floor lives in:
-
-| Ecosystem | Floor | Build version |
-|-----------|-------|---------------|
-| Rust | `rust-version` (MSRV) in `Cargo.toml` | toolchain file / CI |
-| Python | `requires-python` in `pyproject.toml` | `python-version:` in CI |
-| Node | `engines.node` in `package.json` | `node-version:` in CI |
-
-Go and Elixir are in their [references](#ecosystem-references), which also cover how the Go floor is easy to set by accident.
+Where the floor lives, and how to set it, differs per ecosystem: see the [ecosystem references](#ecosystem-references). Go's, for one, is easy to set by accident.
 
 **Build with the current version, never the floor.** The floor states what a consumer needs;
 building at it means building against the least-patched runtime. Released artifacts embed that
@@ -177,10 +169,7 @@ charset = utf-8
 [*.{ex,exs,js,ts,jsx,tsx,yaml,yml,json,md}]
 indent_size = 2
 
-# Go needs its own section (gofmt uses tabs): see references/go.md.
-
-[*.py]
-indent_size = 4
+# Sections that belong to one language (Go's tabs, Python's four-space indent) are in references/<ecosystem>.md.
 
 [*.{ex,exs,py,js,ts}]
 max_line_length = 120
@@ -304,8 +293,11 @@ Facts that belong to one ecosystem live in `references/<ecosystem>.md`, each wit
 |-----------|-----------|
 | Go | [references/go.md](references/go.md) |
 | Elixir | [references/elixir.md](references/elixir.md) |
+| Rust | [references/rust.md](references/rust.md) |
+| Python | [references/python.md](references/python.md) |
+| Node | [references/node.md](references/node.md) |
 
-Rust, Python and Node are still inline below and in Step 0, Step 1 and Step 9; they move in a later release. A new ecosystem is a new file plus one row here, and this plugin's `scripts/check-references.sh` fails a row with no file, a file with no row, or a file missing a heading.
+A new ecosystem is a new file plus one row here, and this plugin's `scripts/check-references.sh` fails a row with no file, a file with no row, or a file missing a heading. The multi-language configuration below (Elixir with Rust NIFs) stays here because it belongs to no single ecosystem.
 
 #### Dependency vulnerability auditing
 
@@ -313,20 +305,13 @@ The pre-push stage runs a dependency vulnerability audit per ecosystem — this 
 OpenSSF Scorecard `Vulnerabilities` check and the Best Practices Badge's dependency-vulnerability
 criterion. The tools are **not interchangeable**; know what each checks:
 
-| Ecosystem | Tool | Checks | Prerequisite |
-|-----------|------|--------|--------------|
-| Python | `pip-audit` | Known CVEs (PyPI / OSV) | `pip install pip-audit` (or `uv`) |
-| Rust | `cargo audit` | RustSec advisory DB | `cargo install cargo-audit` |
+Each ecosystem's tool, what it checks, its prerequisite and its exit codes are in its [reference](#ecosystem-references), under "Dependency audit". They are not interchangeable: read the one for the stack before wiring the gate.
 
 #### Lockfile and frozen installs
 
 Commit the ecosystem lockfile and install from it deterministically — the OpenSSF Scorecard `Pinned-Dependencies` control, which makes builds reproducible and tamper-evident.
 
-| Ecosystem | Lockfile (commit it) | Frozen/locked install (CI + containers) |
-|-----------|----------------------|------------------------------------------|
-| Python (uv) | `uv.lock` | `uv sync --frozen` |
-| Rust | `Cargo.lock` | `cargo build --locked` |
-| Node | `package-lock.json` | `npm ci` |
+The lockfile and its frozen install are in the ecosystem's [reference](#ecosystem-references), under "Lockfile and frozen install".
 
 Ship the check as a pre-push and CI gate: the lockfile must be present **and committed** (present in the index — a lockfile that exists on disk but is git-ignored passes a plain `ls`), and it fails a manifest with no committed lock whatever its constraints say, which is stricter than flagging lower-bound (`>=` / `~>`) constraints only: anyone installing without the lock resolves loosely. In a Containerfile, avoid `COPY mix.lock*` (optional glob): it silently masks a missing lockfile, and the check fails it.
 
@@ -706,39 +691,6 @@ hook blocks you for a missing sign-off, hand the work back unsigned and say so.
 an assertion — the gap worth knowing about. A stronger guard compares the committer
 identity against the signer, or refuses when an agent's environment marker is present.
 
-#### Lefthook — Python Configuration
-
-```yaml
-# .lefthook.yml
-pre-commit:
-  parallel: true
-  commands:
-    gitleaks:
-      run: gitleaks protect --staged --verbose
-    ruff-format:
-      run: ruff format --check .
-      glob: "*.py"
-    ruff-check:
-      run: ruff check .
-      glob: "*.py"
-    format-markdown:
-      run: dprint check
-      glob: "*.md"
-
-pre-push:
-  parallel: true
-  # SINGLE-REMOTE SHAPE. With more than one remote, move these into `scripts:` —
-  # `commands:` are skipped on every remote after the first. See "pre-push gates
-  # belong in scripts:, not commands:" above.
-  commands:
-    mypy:
-      run: mypy .
-    pip-audit:
-      run: pip-audit
-    test:
-      run: pytest -m "not slow and not integration"
-```
-
 #### Lefthook — Multi-Language Configuration (Elixir + Rust NIFs)
 
 ```yaml
@@ -785,58 +737,6 @@ pre-push:
     cargo-audit:
       run: cargo audit
       root: "native/{nif_name}/"
-```
-
-#### Alternative: pre-commit Framework — Python
-
-```yaml
-# .pre-commit-config.yaml
-repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
-    hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-json
-      - id: check-merge-conflict
-      - id: detect-private-key
-
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
-    hooks:
-      - id: gitleaks
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.9
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
-  - repo: local
-    hooks:
-      - id: mypy
-        name: mypy
-        entry: mypy .
-        language: system
-        types: [python]
-        pass_filenames: false
-        stages: [pre-push]
-
-      - id: pip-audit
-        name: pip-audit
-        entry: pip-audit
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
-
-      - id: pytest-fast
-        name: pytest (fast)
-        entry: pytest -m "not slow and not integration"
-        language: system
-        pass_filenames: false
-        stages: [pre-push]
 ```
 
 ### Step 6: Install Hooks
@@ -904,7 +804,7 @@ Pre-push hooks are local and bypassable (`git push --no-verify`). For real enfor
 same dependency audit **server-side** in a dedicated CI job — this is what the OpenSSF Scorecard
 `Vulnerabilities` check expects. Add an `audit` job (Elixir shown; mirror for `pip-audit` / `cargo audit`; the Go version follows):
 
-The job is per ecosystem; its YAML is under "CI audit job" in that ecosystem's reference: [Go](references/go.md#ci-audit-job), [Elixir](references/elixir.md#ci-audit-job). Mirror it for `pip-audit` / `cargo audit`.
+The job is per ecosystem; its YAML is under "CI audit job" in that ecosystem's reference: [Go](references/go.md#ci-audit-job), [Elixir](references/elixir.md#ci-audit-job), [Rust](references/rust.md#ci-audit-job), [Python](references/python.md#ci-audit-job), [Node](references/node.md#ci-audit-job).
 Run it on a schedule too, so newly-disclosed CVEs are caught on branches that aren't seeing commits:
 
 ```yaml

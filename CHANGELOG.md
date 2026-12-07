@@ -10,6 +10,11 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- `setup-git-hooks`: the Rust, Python and Node facts moved out of `SKILL.md` into `references/rust.md`, `references/python.md` and `references/node.md`, with the same headings as the Go and Elixir files. The audit, lockfile and floor tables in `SKILL.md` became pointers. Rust, Python and Node had no pre-commit-framework configuration, CI audit job or `.editorconfig` guidance before (Node had no audit row at all); those are new, and each command in them was run.
+- Python, found while moving it: `uv sync --frozen` does **not** fail when `uv.lock` is out of date (it exits 0 and installs from the stale lock); `uv sync --locked` and `uv lock --check` exit 1. Bare `pip-audit` audits the environment it is installed in, not the project, so the hooks now run `pip-audit .`. The `ruff-pre-commit` pin was v0.1.9 and the hook id `ruff` is a legacy alias of `ruff-check`; both updated (v0.17.6).
+
+### Changed
+
 - `setup-git-hooks`: the Go and Elixir facts moved out of `SKILL.md` into `references/go.md` and `references/elixir.md`, one file per ecosystem with the same headings (toolchain floor, formatting, dependency audit, lockfile, hook configuration, CI audit job). `SKILL.md` keeps the principles and a table of ecosystems; Rust, Python and Node are still inline and move later. The Go text is unchanged.
 - Elixir: `mix hex.audit` reports security advisories as well as retired packages (checked against Mix 1.20.2), so it no longer reads as retirement-only; `mix credo` and `mix dialyzer` are not part of Mix and need `credo` and `dialyxir` added first.
 - The `pre-commit` framework configurations pin `pre-commit-hooks` v6.0.0 and `gitleaks` v8.30.1 (were v4.5.0 and v8.18.2); every hook id they use exists at those tags.
