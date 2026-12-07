@@ -435,7 +435,7 @@ non-existent paths are ignored, which keeps false positives near zero.
 #!/usr/bin/env bash
 # Fail when the message names a file in backticks that exists but is not staged.
 set -uo pipefail
-msg_file="$1"
+msg_file="${1}"
 staged="$(git diff --cached --name-only)"
 
 # Backticked tokens that look like repo-relative paths.
@@ -500,10 +500,10 @@ Source one helper from every gate script, and call it before the tool:
 # Source from any gate script:  . scripts/need.sh
 # need TOOL GATE INSTALL-HINT — fail the gate when its tool is absent; never skip.
 need() {
-  command -v "$1" >/dev/null 2>&1 && return 0
+  command -v "${1}" >/dev/null 2>&1 && return 0
   {
-    echo "✗ $1 not found: the $2 gate cannot run, so this is BLOCKED, not skipped."
-    echo "  install: $3"
+    echo "✗ ${1} not found: the ${2} gate cannot run, so this is BLOCKED, not skipped."
+    echo "  install: ${3}"
     echo "  deliberate override (this one time): --no-verify"
   } >&2
   exit 1
@@ -513,7 +513,7 @@ need() {
 ```bash
 #!/usr/bin/env bash
 # .lefthook/pre-push/gates.sh
-. "$(dirname "$0")/../../scripts/need.sh"
+. "$(dirname "${0}")/../../scripts/need.sh"
 need luacheck lint "luarocks install luacheck"
 need stylua   format "cargo install stylua"
 luacheck . && stylua --check .
@@ -563,7 +563,7 @@ disagree (`validate-quality-config` Step 6b). Select the runner in a fixed order
 #   e.g.:  pinned-tool.sh reuse 6.2.0 docker.io/fsfe/reuse lint
 # CONTAINER_RUNTIME overrides the search order (default: podman, then docker).
 set -u
-tool=$1 version=$2 image=$3
+tool=${1} version=${2} image=${3}
 shift 3
 
 if command -v "$tool" >/dev/null 2>&1; then
@@ -1047,7 +1047,7 @@ Create `.git/hooks/pre-push-remote-check` (will be sourced by pre-push):
 #!/bin/bash
 # Prevent pushing non-main branches to public remotes
 
-remote="$1"
+remote="${1}"
 current_branch=$(git symbolic-ref --short HEAD 2>/dev/null)
 
 public_remotes="github gitlab"

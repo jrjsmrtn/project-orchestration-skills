@@ -41,6 +41,16 @@ During development the patch level is bumped per change (`0.1.x`).
   so, and `validate-quality-config.sh` fails a Go project whose last section matching `*.go` says
   `indent_style = space` (11 new cases, on bash 5.3 and 3.2; the previous template fails the new check, the new one
   passes). `validate-quality-config` Step 3 no longer expects spaces for Go.
+- **A skill's shell snippets reached the agent with words from the request in place of `$1`, `$2`, `$3` and `$0`.**
+  When a skill is invoked with arguments, Claude Code replaces those in the `SKILL.md` body with the arguments,
+  counting from zero (measured 2026-12-07 with a scratch skill: invoked with `use lefthook now`, `"$1"` arrived as
+  `"lefthook"` and `$0` as `use`; invoked with none, the body arrives untouched). It was found when an agent given
+  `setup-git-hooks` received `command -v "project,"` in the `need.sh` example. Seven lines in `setup-git-hooks` were
+  affected: the commit-message hook, `need.sh`, the line that sources it, the pinned-tool script and the pre-push
+  remote check. They now read `${1}` and so on, the same to the shell, and `${N}` is left alone (checked by invoking
+  the fixed skill with arguments and reading what it delivers). `tests/skill-params.test.sh` fails on any bare
+  `$0`-`$9` in a `SKILL.md`, and is proven on planted cases; `project-maintenance-skills` `public-release` has one
+  such line too, not fixed here.
 
 ## [0.1.53] - 2026-12-04
 
