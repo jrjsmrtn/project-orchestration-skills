@@ -8,6 +8,16 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- `setup-git-hooks`: the Go and Elixir facts moved out of `SKILL.md` into `references/go.md` and `references/elixir.md`, one file per ecosystem with the same headings (toolchain floor, formatting, dependency audit, lockfile, hook configuration, CI audit job). `SKILL.md` keeps the principles and a table of ecosystems; Rust, Python and Node are still inline and move later. The Go text is unchanged.
+- Elixir: `mix hex.audit` reports security advisories as well as retired packages (checked against Mix 1.20.2), so it no longer reads as retirement-only; `mix credo` and `mix dialyzer` are not part of Mix and need `credo` and `dialyxir` added first.
+- The `pre-commit` framework configurations pin `pre-commit-hooks` v6.0.0 and `gitleaks` v8.30.1 (were v4.5.0 and v8.18.2); every hook id they use exists at those tags.
+
+### Added
+
+- `scripts/check-references.sh` and `tests/references.test.sh`: fail a reference file that is not linked from its `SKILL.md`, a link to a missing file, a file missing a heading, or a `last-reviewed` date that is missing, invalid, in the future or older than 182 days.
+
 ## [0.1.54] - 2026-12-07
 
 ### Added
