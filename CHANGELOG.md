@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.54] - 2026-12-07
+
 ### Added
 
 - **Go tooling in `setup-git-hooks`.** The skill named Go in its floor table and nowhere else, although the
