@@ -193,5 +193,5 @@ The job installs from the lockfile, then audits, with the **build** Node, not th
 
 `npm ci` is first so the job fails on a missing or drifted lockfile before it audits. Add `npm audit signatures`
 as a third step to check registry signatures. Resolve `<sha>` from the tag at the time of writing, and keep the
-`# vX` comment: the tags `v7` of both actions existed on 2026-12-07 (`git ls-remote --tags`), the job itself was not
-run.
+`# vX` comment: the tags `v7` of both actions existed on 2026-12-07 (`git ls-remote --tags`). The job ran on `ubuntu-latest` that day: green on a clean
+lockfile, and red (exit 1, one critical advisory) with `minimist` 1.2.0 planted.

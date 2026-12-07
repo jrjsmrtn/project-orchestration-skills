@@ -160,7 +160,7 @@ repos:
 
 ## CI audit job
 
-The job audits what `uv.lock` pins, with the **build** Python, not the floor. Its commands were run locally (lock check, export, `pip-audit`: exit 1 on a planted `requests==2.19.0`, 0 on a clean project); the workflow itself was not run. `<sha>` is the commit of the tag in the comment, which `harden-github-actions` pins.
+The job audits what `uv.lock` pins, with the **build** Python, not the floor. Its commands were run locally (lock check, export, `pip-audit`: exit 1 on a planted `requests==2.19.0`, 0 on a clean project), and the workflow ran on a GitHub-hosted `ubuntu-latest` runner on 2026-12-07: green on a clean project, and red at the `pip-audit` step (37 known vulnerabilities in 3 packages) with `requests==2.19.0` planted. `<sha>` is the commit of the tag in the comment, which `harden-github-actions` pins. `astral-sh/setup-uv` publishes no floating `v10` tag, only `v10.x.y`, so the comment names the full version.
 
 ```yaml
   audit:
@@ -169,7 +169,7 @@ The job audits what `uv.lock` pins, with the **build** Python, not the floor. It
       - uses: actions/checkout@<sha> # v7
       - uses: actions/setup-python@<sha> # v7
         with: { python-version: "3.14" }   # the build line; never the floor
-      - uses: astral-sh/setup-uv@<sha> # v10
+      - uses: astral-sh/setup-uv@<sha> # v10.4.2
       - run: uv lock --check
       - run: pip install pip-audit==2.10.1
       - run: |

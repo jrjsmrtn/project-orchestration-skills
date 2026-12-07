@@ -143,6 +143,8 @@ repos:
 
 ## CI audit job
 
+The job ran on `ubuntu-latest` on 2026-12-07 with OTP 27 and Elixir 1.18: green on a project whose only dependency is `mix_audit`, and red at `mix deps.audit` (exit 1) with `plug` 1.14.0 planted. `mix deps.get` printed the advisories for that version too, and exited 0, so the audit step is what fails the job.
+
 ```yaml
 # .github/workflows/ci.yml (excerpt)
   audit:

@@ -119,14 +119,14 @@ No pre-commit-framework configuration is provided for Go. Use lefthook.
 
 ## CI audit job
 
-For Go, the job installs `govulncheck` at a pinned version and scans with the **build** toolchain, not the floor:
+For Go, the job installs `govulncheck` at a pinned version and scans with the **build** toolchain, not the floor. It ran on `ubuntu-latest` on 2026-12-07 with go1.27.4: green on a module with no dependencies, and exit 3 (`GO-2021-0113`, in `golang.org/x/text` v0.3.0, reached by a call) with that module planted:
 
 ```yaml
   audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<sha> # v7
-      - uses: actions/setup-go@<sha>
+      - uses: actions/setup-go@<sha> # v7
         with: { go-version: "1.27" }   # the build line; never the floor
       - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
       - run: govulncheck ./...
