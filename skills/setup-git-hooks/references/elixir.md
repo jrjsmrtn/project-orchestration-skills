@@ -148,7 +148,7 @@ repos:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@<sha> # v4
+      - uses: actions/checkout@<sha> # v7
       - uses: erlef/setup-beam@<sha> # v1
         with: { otp-version: "27", elixir-version: "1.18" }
       - run: mix deps.get

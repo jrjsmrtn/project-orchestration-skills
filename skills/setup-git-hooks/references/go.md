@@ -125,7 +125,7 @@ For Go, the job installs `govulncheck` at a pinned version and scans with the **
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@<sha> # v4
+      - uses: actions/checkout@<sha> # v7
       - uses: actions/setup-go@<sha>
         with: { go-version: "1.27" }   # the build line; never the floor
       - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0

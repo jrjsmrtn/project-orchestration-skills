@@ -1,0 +1,179 @@
+---
+last-reviewed: 2026-12-07
+sources:
+  - https://docs.astral.sh/uv/concepts/projects/sync/
+  - https://docs.astral.sh/ruff/formatter/
+  - https://pypi.org/project/pip-audit/
+  - https://github.com/pypa/pip-audit
+  - https://github.com/astral-sh/ruff-pre-commit
+  - https://github.com/pre-commit/pre-commit-hooks
+  - https://github.com/gitleaks/gitleaks
+---
+
+# Python Quality Reference
+
+Moved out of `SKILL.md` on 2026-12-07; the text is moved as it was, except where a line says it was corrected. Measured that day, in scratch projects outside any repository, with uv 0.13.0, ruff 0.17.0, pip-audit 2.10.1, lefthook 2.2.4, pre-commit 4.6.2 and CPython 3.14.10 (3.13.18 for the floor check). Run: the exit codes of `ruff format --check` and `ruff check`; `uv lock --check`, `uv sync --locked` and `uv sync --frozen` on a current and on a stale lock; `pip-audit` on a vulnerable and a clean pin, by requirements file, by project path and bare; `lefthook validate` and a `lefthook run pre-commit` on the YAML below; `pre-commit validate-config` and `pre-commit run` (both stages) on the YAML below, with `gitleaks` skipped. Each check was also fed a bad input and failed as it should. **Not run:** the `gitleaks` pre-commit hook (only its id at the pinned tag), `dprint`, the GitHub Actions job (its commands were run locally, the workflow was not), `mypy` and `pytest` on a real codebase, and `pip-audit --fix`. Vulnerability counts in this file move daily; the exit codes do not.
+
+## Toolchain floor and build version
+
+The floor is `requires-python` in `pyproject.toml`; the build version is `python-version:` in CI.
+
+**uv sets the floor from the interpreter it ran with, as `go mod init` does.** `uv init` on a machine whose Python was 3.14 wrote `requires-python = ">=3.14"` and a `.python-version` of `3.14`; `uv sync --python 3.13` then refused (`incompatible with the project's Python requirement: >=3.14`, exit 2). Set the floor to the oldest version you test, and run `uv lock` after changing it, since `uv.lock` records `requires-python` too.
+
+## Formatting and `.editorconfig`
+
+`ruff format` is the formatter and `ruff check` the linter. Both exit **1** when there is something to report (`ruff format --check .` on `x=1` exits 1 and changes nothing; `ruff check .` on an unused import exits 1) and **0** on clean code.
+
+Add this to `.editorconfig`, after `[*]`:
+
+```ini
+[*.py]
+indent_size = 4
+
+[*.{ex,exs,py,js,ts}]
+max_line_length = 120
+```
+
+The second section is shared with the other languages in the template, which is why `py` is in its list.
+
+## Dependency audit
+
+Tool: `pip-audit`, which checks known CVEs (PyPI / OSV). Install it with `pip install pip-audit` (or `uv`).
+
+**Corrected, and measured with pip-audit 2.10.1:**
+
+- **The default source is PyPI's vulnerability data, not OSV.** `-s pypi` is the default; `-s osv` is the opt-in. Both exit 1 on `requests==2.19.0` (10 findings reported).
+- **A bare `pip-audit` audits the environment of the Python it is installed in, not the project.** Installed through pipx, it audited its own environment (44 findings in 4 packages) in a project whose only dependency was one pin, and with a project virtualenv active it printed a warning saying the project environment would not be audited. The hook therefore runs `pip-audit .`, which resolves the project's own dependencies from `pyproject.toml`: it reported the planted `requests==2.19.0` and exited 1, and exited 0 on a clean pin.
+- **A requirements file is the lock-faithful alternative.** `uv export --locked --no-emit-project --no-hashes | pip-audit -r /dev/stdin --no-deps --disable-pip` audits exactly what `uv.lock` pins, exits 1 on the planted pin and 0 on a clean one, and `uv export --locked` itself exits 1 when the lock is stale. Keep `set -o pipefail` in a script that uses it, or a failing export is hidden behind `pip-audit` on empty input.
+- **`--locked` does not read `uv.lock`.** `pip-audit --locked .` in a uv project exited 1 with `no lockfiles found`; it accepts `pylock.toml`. It needs a project path, and without one it exits 2.
+- **Exit 1 is a finding and also an error.** `no lockfiles found` and a real finding both exit 1; only the output tells them apart. A gate that must distinguish them reads the output, or runs `-f json` and parses it.
+- `uv audit` exists in uv 0.13.0 and queries OSV, but it prints that it is experimental and may change; it exited 1 on the planted pin and 0 on a clean project. Prefer `pip-audit` until that warning goes.
+
+## Lockfile and frozen install
+
+| Ecosystem | Lockfile (commit it) | Frozen/locked install (CI + containers) |
+|-----------|----------------------|------------------------------------------|
+| Python (uv) | `uv.lock` | `uv sync --frozen` |
+
+**Corrected: `--frozen` does not fail on a stale lock, `--locked` does.** With `requests==2.19.0` added to `pyproject.toml` and the lock not regenerated (uv 0.13.0):
+
+| Command | Exit | What it did |
+|---------|------|-------------|
+| `uv lock --check` | 1 | reported the lock out of date, changed nothing |
+| `uv sync --locked` | 1 | `The lockfile at uv.lock needs to be updated, but --locked was provided` |
+| `uv sync --frozen` | **0** | installed the old lock as it stood; `requests` was **not** installed |
+
+`--frozen` is the deterministic install (it fails only when `uv.lock` is missing: exit 1), but it is not a drift check. Use `uv sync --locked` in CI and containers, or add `uv lock --check` beside `--frozen`. All three exit 0 on a current lock.
+
+## Hook configuration
+
+`mypy` and `pytest` are not part of the toolchain this file installs: add them to the project's dev dependencies first. `pytest` exits **5** when it collects no tests (measured), so the pre-push gate fails on a project that has none yet.
+
+### lefthook
+
+Corrected: `pip-audit` became `pip-audit .` (see the audit section). `lefthook validate` accepts this file (`All good`) and exits 1 on a broken one; a `lefthook run pre-commit` on a staged `x=1` ran both ruff commands and failed on `ruff format --check`.
+
+```yaml
+# .lefthook.yml
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --verbose
+    ruff-format:
+      run: ruff format --check .
+      glob: "*.py"
+    ruff-check:
+      run: ruff check .
+      glob: "*.py"
+    format-markdown:
+      run: dprint check
+      glob: "*.md"
+
+pre-push:
+  parallel: true
+  # SINGLE-REMOTE SHAPE. With more than one remote, move these into `scripts:` —
+  # `commands:` are skipped on every remote after the first. See "pre-push gates
+  # belong in scripts:, not commands:" above.
+  commands:
+    mypy:
+      run: mypy .
+    pip-audit:
+      run: pip-audit .
+    test:
+      run: pytest -m "not slow and not integration"
+```
+
+### pre-commit framework
+
+Corrected: the ruff pin was `v0.1.9`; it is now `v0.17.6`, the current tag, and the hook id `ruff` (kept upstream only as a "legacy alias") is `ruff-check`. `pip-audit` became `pip-audit .`. The other two `rev:` values were already current: `pre-commit-hooks` v6.0.0 and `gitleaks` v8.30.1 are the newest tags (`git ls-remote`, 2026-12-07), and every hook id below exists at its tag. `pre-commit validate-config` accepts the file and rejects a malformed one. `pre-commit run --all-files` failed `ruff format` on `x=1` (it also rewrites the file, so the commit stops once and passes on the second try) and passed on `x = 1`; `--hook-stage pre-push` failed `pip-audit` on a planted pin.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: mypy .
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: pip-audit
+        name: pip-audit
+        entry: pip-audit .
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: pytest-fast
+        name: pytest (fast)
+        entry: pytest -m "not slow and not integration"
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+```
+
+## CI audit job
+
+The job audits what `uv.lock` pins, with the **build** Python, not the floor. Its commands were run locally (lock check, export, `pip-audit`: exit 1 on a planted `requests==2.19.0`, 0 on a clean project); the workflow itself was not run. `<sha>` is the commit of the tag in the comment, which `harden-github-actions` pins.
+
+```yaml
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha> # v7
+      - uses: actions/setup-python@<sha> # v7
+        with: { python-version: "3.14" }   # the build line; never the floor
+      - uses: astral-sh/setup-uv@<sha> # v10
+      - run: uv lock --check
+      - run: pip install pip-audit==2.10.1
+      - run: |
+          set -o pipefail
+          uv export --locked --no-emit-project --no-hashes \
+            | pip-audit -r /dev/stdin --no-deps --disable-pip
+```
