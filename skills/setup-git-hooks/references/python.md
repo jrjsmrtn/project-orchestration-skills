@@ -53,7 +53,7 @@ Tool: `pip-audit`, which checks known CVEs (PyPI / OSV). Install it with `pip in
 
 | Ecosystem | Lockfile (commit it) | Frozen/locked install (CI + containers) |
 |-----------|----------------------|------------------------------------------|
-| Python (uv) | `uv.lock` | `uv sync --frozen` |
+| Python (uv) | `uv.lock` | `uv sync --locked` (`--frozen` is accepted, but does not check the lock: see below) |
 
 **Corrected: `--frozen` does not fail on a stale lock, `--locked` does.** With `requests==2.19.0` added to `pyproject.toml` and the lock not regenerated (uv 0.13.0):
 
