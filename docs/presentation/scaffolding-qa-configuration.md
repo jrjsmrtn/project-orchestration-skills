@@ -160,7 +160,7 @@ Exit 2 is a failure. A checker that found nothing has checked nothing.
 
 - `.gitignore` covers `.env`, `*.pem`, `*.key`, `credentials.json` and `CLAUDE.local.md`, and does not ignore `.env.example`
 - each manifest has a lockfile that is **committed**, not just on disk
-- CI and container installs are frozen: `npm ci`, `uv sync --frozen`, `cargo build --locked`
+- CI and container installs are frozen: `npm ci`, `uv sync --locked`, `cargo build --locked`
 
 Exit 0 means all passed. Exit 1 means at least one failed.
 

@@ -8,6 +8,10 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- `uv sync --frozen` no longer reads as the safe form. It installs the lock as it stands and exits 0 when `uv.lock` is out of date; `uv sync --locked` and `uv lock --check` exit 1. `check-hygiene.sh` still accepts either flag (behaviour unchanged), but its header, the `setup-git-hooks` text and the Python reference now say the difference, and the Python reference and the QA-configuration presentation lead with `--locked`. Anyone who copied `check-hygiene.sh` into a project has only a comment to copy again.
+
 ## [0.1.55] - 2026-12-07
 
 ### Changed
