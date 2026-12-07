@@ -154,9 +154,11 @@ pre_commit_hooks=$(grep "id:" .pre-commit-config.yaml | sed 's/.*id: //' | sort)
 if [ -f .github/workflows/ci.yml ]; then
     echo "GitHub Actions detected"
     # Verify key checks are in CI
-    grep -q "ruff\|credo\|mix format" .github/workflows/ci.yml && echo "✓ Linting in CI" || echo "✗ Linting missing from CI"
-    grep -q "mypy\|dialyzer\|tsc" .github/workflows/ci.yml && echo "✓ Type checking in CI" || echo "✗ Type checking missing from CI"
-    grep -q "pytest\|mix test\|npm test" .github/workflows/ci.yml && echo "✓ Tests in CI" || echo "✗ Tests missing from CI"
+    # The patterns name the commands in the hook configurations in setup-git-hooks' references/<ecosystem>.md.
+    grep -q "ruff\|credo\|mix format\|gofmt\|go vet\|cargo fmt\|clippy\|eslint\|prettier" .github/workflows/ci.yml && echo "✓ Linting in CI" || echo "✗ Linting missing from CI"
+    if [ -f go.mod ] || [ -f Cargo.toml ]; then echo "- Type checking: the compiler does it (skipped)"
+    else grep -q "mypy\|dialyzer\|tsc" .github/workflows/ci.yml && echo "✓ Type checking in CI" || echo "✗ Type checking missing from CI"; fi
+    grep -q "pytest\|mix test\|npm test\|go test\|cargo test" .github/workflows/ci.yml && echo "✓ Tests in CI" || echo "✗ Tests missing from CI"
 fi
 
 if [ -f .gitlab-ci.yml ]; then
