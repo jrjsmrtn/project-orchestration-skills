@@ -6,13 +6,16 @@
 # .gitignore: judged by the tracked file alone in a scratch repository (your global excludes file is not
 #   the project's). It must ignore .env .env.local .envrc .envrc.local *.pem *.key credentials.json
 #   secrets.yaml CLAUDE.local.md, and must NOT ignore .env.example.
-# Lockfiles: for each manifest found (pyproject.toml, mix.exs, Cargo.toml, package.json) a lockfile must
-#   be COMMITTED — present in the index, not just on disk, and not git-ignored.
+# Lockfiles: for each manifest found (pyproject.toml, mix.exs, Cargo.toml, package.json, go.mod) a lockfile must
+#   be COMMITTED — present in the index, not just on disk, and not git-ignored. For go.mod the lockfile is
+#   go.sum, required only when go.mod has a `require` line: a module that requires nothing has none.
 # Frozen installs, in CI files (.github/workflows, .gitlab-ci.yml) and Containerfile*/Dockerfile*, for an
 #   ecosystem that has a lockfile: `uv sync` needs --frozen or --locked; `npm install` must be `npm ci`
-#   (npm install -g is exempt); `cargo build` needs --locked; `mix deps.get` needs --check-locked. A
+#   (npm install -g is exempt); `cargo build` needs --locked; `mix deps.get` needs --check-locked; a Go
+#   command must not use -mod=mod, alone or in GOFLAGS, which lets a build rewrite go.mod. A
 #   `COPY` of a lockfile through an optional glob (`mix.lock*`) is a failure: it masks a missing lockfile.
-# Not checked: shell scripts the CI calls, other ecosystems (Go, for one), and lines continued across
+# Not checked: shell scripts the CI calls, other ecosystems, nested modules (only the root go.mod is read),
+#   whether go.mod and go.sum are tidy (`go mod tidy -diff` does that), and lines continued across
 #   backslashes (the command and its flag are judged on one physical line).
 set -u
 fail=0
@@ -79,7 +82,16 @@ lock_check uv pyproject.toml uv.lock poetry.lock pdm.lock pylock.toml
 lock_check mix mix.exs mix.lock
 lock_check cargo Cargo.toml Cargo.lock
 lock_check npm package.json package-lock.json pnpm-lock.yaml yarn.lock
-[ -n "$eco" ] || note "no pyproject.toml, mix.exs, Cargo.toml or package.json: no lockfile to check"
+# Go: go.sum exists only when something is required, so a bare module needs none.
+if [ -f go.mod ]; then
+  if grep -qE '^require[[:space:]]' go.mod; then
+    lock_check go go.mod go.sum
+  else
+    ok "go.mod requires nothing: no go.sum needed"
+    eco="$eco go"
+  fi
+fi
+[ -n "$eco" ] || note "no pyproject.toml, mix.exs, Cargo.toml, package.json or go.mod: no lockfile to check"
 
 # ------------------------------------------------------------------ frozen installs
 files=$({
@@ -94,7 +106,7 @@ scan() { # $1 ecosystem  $2 message  $3 grep -E pattern for the offending line  
   local f hits
   for f in $files; do
     [ -f "$f" ] || continue
-    hits=$(grep -nE "$3" "$f" | grep -vE '^[0-9]+:[[:space:]]*#' | { if [ -n "${4:-}" ]; then grep -vE -e "$4"; else cat; fi; })
+    hits=$(grep -nE -e "$3" "$f" | grep -vE '^[0-9]+:[[:space:]]*#' | { if [ -n "${4:-}" ]; then grep -vE -e "$4"; else cat; fi; })
     [ -z "$hits" ] || { while IFS= read -r h; do bad "$f:${h%%:*}: $2 — $(printf '%s' "${h#*:}" | sed -E 's/^[[:space:]]+//')"; done <<<"$hits"; }
   done
 }
@@ -102,6 +114,7 @@ scan uv "uv sync without --frozen or --locked" 'uv sync' '(--frozen|--locked)'
 scan npm "npm install in CI/container, use npm ci" 'npm (install|i)([[:space:]]|$)' '(npm (install|i) .*(-g|--global)|npm ci)'
 scan cargo "cargo build without --locked" 'cargo build' '--locked'
 scan mix "mix deps.get without --check-locked" 'mix deps\.get' '--check-locked'
+scan go "-mod=mod lets a build rewrite go.mod" '-mod=mod([^a-z]|$)'
 if has mix || has npm || has cargo || has uv; then
   for f in $files; do
     case "$f" in */Containerfile* | */Dockerfile* | Containerfile* | Dockerfile*) ;; *) continue ;; esac

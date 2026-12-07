@@ -67,6 +67,11 @@ Per ecosystem, the floor lives in:
 | Node | `engines.node` in `package.json` | `node-version:` in CI |
 | Elixir | `elixir` requirement in `mix.exs` | CI matrix |
 
+**Go's floor is easy to set by accident.** `go mod init` writes the whole version of the toolchain that ran
+it as the `go` line (go1.27.4 wrote `go 1.27.4`), and that line is a requirement: an older `go` refuses the
+module (`go.mod requires go >= 1.99.0`, measured on go1.27.4). The floor you get is one you did not choose. Set
+it to the oldest version you test, with `go mod edit -go=1.26`, and let the floor job below prove it.
+
 **Build with the current version, never the floor.** The floor states what a consumer needs;
 building at it means building against the least-patched runtime. Released artifacts embed that
 runtime — and if you publish an SBOM, they *record* it — so building at the floor can publish a
@@ -130,6 +135,9 @@ GOTOOLCHAIN=go[FLOOR] go build ./... && GOTOOLCHAIN=go[FLOOR] go test ./...
 
 # Vulnerability scanning is clean ON THE BUILD VERSION, not the floor:
 [govulncheck ./... | pip-audit | cargo audit | mix deps.audit]
+
+# Go: go.mod and go.sum are tidy (expect no output, exit 0):
+go mod tidy -diff
 
 # Local hooks and CI run the same commands (expect the same tool invocations on both sides):
 grep -oE '(gofmt|go vet|go test|ruff|mix format|cargo fmt)[^"]*' .lefthook.yml | sort -u
@@ -303,12 +311,24 @@ criterion. The tools are **not interchangeable**; know what each checks:
 | Elixir | `mix hex.audit` | **Retired** Hex packages | built into Hex |
 | Python | `pip-audit` | Known CVEs (PyPI / OSV) | `pip install pip-audit` (or `uv`) |
 | Rust | `cargo audit` | RustSec advisory DB | `cargo install cargo-audit` |
+| Go | `govulncheck ./...` | Known vulnerabilities in the Go vulnerability database; exit **3** when it finds one | `go install golang.org/x/vuln/cmd/govulncheck@vX.Y.Z` |
 
 For Elixir, run **both**: `mix hex.audit` flags retired/deprecated packages, while `mix deps.audit`
 (via the `mix_audit` package) flags packages with known CVEs — different failure modes, both needed.
 Elixir/BEAM advisories are increasingly issued by the **Erlang Ecosystem Foundation**, now a CVE
 Numbering Authority (CNA) for Hex.pm and the BEAM ecosystem under the **EEF Ægis** initiative — so
 `mix deps.audit` is only as good as the advisory feed it consumes, which the EEF now curates.
+
+For Go (measured with govulncheck v1.8.0 on go1.27.4, 2026-12-07, against a planted `golang.org/x/text@v0.3.6`):
+
+- Scan the source and the artifact. `govulncheck ./...` and `govulncheck -mode=binary <binary>` both exit **3**
+  on the planted dependency and **0** on a clean module.
+- Exit 3 is a finding. Any other non-zero exit means it **could not run**: it exited 1 when the module needed a
+  newer Go than the one running it. A gate that treats both alike reports a broken toolchain as a vulnerability,
+  or the reverse. Test the exit code, and say which case it was.
+- It takes `-tags`. A project that builds only with build tags passes the same tags, or the scan reads a
+  different program from the one you ship.
+- Install it at a pinned version, not `@latest`; "Go: pinning tools in `go.mod`" below is the alternative.
 
 #### Lockfile and frozen installs
 
@@ -320,6 +340,14 @@ Commit the ecosystem lockfile and install from it deterministically — the Open
 | Elixir | `mix.lock` | `mix deps.get --check-locked` (CI) |
 | Rust | `Cargo.lock` | `cargo build --locked` |
 | Node | `package-lock.json` | `npm ci` |
+| Go | `go.mod` + `go.sum` | `go build` and `go test` (read-only by default); `go mod tidy -diff` fails on drift |
+
+**Go.** A build does not edit `go.mod` unless told to. With an import missing from it, `go build` exits 1
+(`no required module provides package`); with `GOFLAGS=-mod=mod` the same build succeeds and rewrites
+`go.mod` (measured on go1.27.4), so `-mod=mod` in CI or a container is the unfrozen install. `go mod tidy -diff`
+exits 1 when `go.mod` or `go.sum` would change and changes nothing itself, so a hook or CI step can fail on
+drift. `go mod verify` checks the downloaded modules against the recorded hashes. A module that requires
+nothing has no `go.sum`.
 
 Ship the check as a pre-push and CI gate: the lockfile must be present **and committed** (present in the index — a lockfile that exists on disk but is git-ignored passes a plain `ls`), and it fails a manifest with no committed lock whatever its constraints say, which is stricter than flagging lower-bound (`>=` / `~>`) constraints only: anyone installing without the lock resolves loosely. In a Containerfile, avoid `COPY mix.lock*` (optional glob): it silently masks a missing lockfile, and the check fails it.
 
@@ -331,17 +359,18 @@ Exit codes: **0** every check passed; **1** at least one failed. The `.gitignore
 holding only that file, with your global excludes file off: yours is not the project's, and in a real project a
 missing `.DS_Store` pattern passed only because of it. A lockfile counts only if it is tracked; `poetry.lock`,
 `pdm.lock`, `pylock.toml`, `pnpm-lock.yaml` and `yarn.lock` are accepted alongside the table's `uv.lock` and
-`package-lock.json`. It scans `.github/workflows`, `.gitlab-ci.yml` and `Containerfile*`/`Dockerfile*` for
+`package-lock.json`. For `go.mod` it requires a committed `go.sum` once there is a `require` line. It scans `.github/workflows`, `.gitlab-ci.yml` and `Containerfile*`/`Dockerfile*` for
 `uv sync` without `--frozen`/`--locked`, `npm install` (use `npm ci`), `cargo build` without `--locked` and
-`mix deps.get` without `--check-locked`, for the ecosystems that have a lockfile. It does **not** read shell scripts
-the CI calls, other ecosystems, or a command and its flag split over a backslash-continued line; a flag named
+`mix deps.get` without `--check-locked`, and for `-mod=mod` in a Go command or in `GOFLAGS`, for the ecosystems that
+have a lockfile. It does **not** read shell scripts the CI calls, other ecosystems, nested Go modules, whether `go.mod`
+and `go.sum` are tidy (`go mod tidy -diff` does that), or a command and its flag split over a backslash-continued line; a flag named
 only in a trailing comment on the same line still exempts it.
 
 Wire it as `hygiene: run: scripts/check-hygiene.sh` in the pre-push stage and as a CI step (not exercised here:
 the script was run from the command line).
 
-Tested against fixtures with each fault planted (26 cases, bash 5 and 3.2). A first version silently passed three
-faults: `grep -vE '--locked'` reads the pattern as an option and fails quietly, so `cargo build` and `mix deps.get`
+Tested against fixtures with each fault planted (37 cases, bash 5.3 and 3.2). A first version silently passed three
+faults (and the Go check, added later, repeated the mistake with `-mod=mod` until its test failed): `grep -vE '--locked'` reads the pattern as an option and fails quietly, so `cargo build` and `mix deps.get`
 were never reported; the fixtures caught it, and the script now passes the pattern with `-e`. Run against 12 real
 projects, two pass; the rest show gaps in the `.gitignore` list, a git-ignored `package-lock.json` or `uv.lock`
 (some projects ignore a lockfile on purpose, which this rule does not allow for), `mix deps.get` without
@@ -768,6 +797,61 @@ pre-push:
       run: pytest -m "not slow and not integration"
 ```
 
+#### Lefthook — Go Configuration
+
+```yaml
+# .lefthook.yml
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --verbose
+    gofmt:
+      glob: "*.go"
+      run: |
+        out="$(gofmt -l {staged_files})"
+        if [ -n "$out" ]; then echo "gofmt needed for:"; echo "$out"; exit 1; fi
+    go-vet:
+      glob: "*.go"
+      run: go vet ./...
+    format-markdown:
+      run: dprint check
+      glob: "*.md"
+
+pre-push:
+  parallel: true
+  # SINGLE-REMOTE SHAPE. With more than one remote, move these into `scripts:` —
+  # `commands:` are skipped on every remote after the first. See "pre-push gates
+  # belong in scripts:, not commands:" above.
+  commands:
+    test:
+      run: go test ./...
+    tidy:
+      run: go mod tidy -diff
+    vulncheck:
+      run: govulncheck ./...
+    hygiene:
+      run: scripts/check-hygiene.sh
+```
+
+The core is `gofmt`, `go vet`, `go test`, `govulncheck` and `gitleaks`. A missing `govulncheck` is "command not found", a non-zero exit, so it fails
+rather than skips; do not wrap it in the `command -v … || echo skipping` form. Run `govulncheck` in CI as well
+(Step 9): the hook is bypassable, the CI job is not. `go mod tidy -diff` needs the module cache, so a first run
+on a clean machine downloads.
+
+**Linters beyond `go vet` are optional.** `staticcheck` and `golangci-lint` earn a gate only where every machine
+and CI have them: an absent tool must fail the gate, so adding one to the hooks on a machine that lacks it
+fails every push for a reason that has nothing to do with the code. Install it first, then add the gate.
+
+**Go: pinning tools in `go.mod` (optional).** `go get -tool golang.org/x/vuln/cmd/govulncheck@vX.Y.Z` adds a
+`tool` line to `go.mod`, and `go tool govulncheck ./...` then runs the version `go.mod` names, built by the
+toolchain in use. That removes both "not installed" and a binary built with an older Go than the project. It
+has a cost, measured on go1.27.4: in an empty module `go.mod` went from 3 to 14 lines (six indirect
+requirements) and `go.sum` from none to 12 lines, then 22 after the `go mod tidy` that `go get -tool` leaves
+needed (`go mod tidy -diff` exits 1 until then). The built binary gained no dependency, but `syft` on the source
+tree lists the tool's modules as packages of the project.
+Choose it knowingly; the install in CI above is the default.
+
 #### Lefthook — Multi-Language Configuration (Elixir + Rust NIFs)
 
 ```yaml
@@ -997,7 +1081,7 @@ git commit -m "chore: add pre-commit hooks configuration"
 
 Pre-push hooks are local and bypassable (`git push --no-verify`). For real enforcement, run the
 same dependency audit **server-side** in a dedicated CI job — this is what the OpenSSF Scorecard
-`Vulnerabilities` check expects. Add an `audit` job (Elixir shown; mirror for `pip-audit` / `cargo audit`):
+`Vulnerabilities` check expects. Add an `audit` job (Elixir shown; mirror for `pip-audit` / `cargo audit`; the Go version follows):
 
 ```yaml
 # .github/workflows/ci.yml (excerpt)
@@ -1010,6 +1094,19 @@ same dependency audit **server-side** in a dedicated CI job — this is what the
       - run: mix deps.get
       - run: mix deps.audit   # known CVEs (needs :mix_audit)
       - run: mix hex.audit    # retired packages
+```
+
+For Go, the job installs `govulncheck` at a pinned version and scans with the **build** toolchain, not the floor:
+
+```yaml
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha> # v4
+      - uses: actions/setup-go@<sha>
+        with: { go-version: "1.27" }   # the build line; never the floor
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - run: govulncheck ./...
 ```
 
 Run it on a schedule too, so newly-disclosed CVEs are caught on branches that aren't seeing commits:

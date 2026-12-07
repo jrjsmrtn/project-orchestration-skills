@@ -179,13 +179,16 @@ scripts/check-hygiene.sh — the mechanical half of setup-git-hooks' Step 3 (.gi
 .gitignore: judged by the tracked file alone in a scratch repository (your global excludes file is not
   the project's). It must ignore .env .env.local .envrc .envrc.local *.pem *.key credentials.json
   secrets.yaml CLAUDE.local.md, and must NOT ignore .env.example.
-Lockfiles: for each manifest found (pyproject.toml, mix.exs, Cargo.toml, package.json) a lockfile must
-  be COMMITTED — present in the index, not just on disk, and not git-ignored.
+Lockfiles: for each manifest found (pyproject.toml, mix.exs, Cargo.toml, package.json, go.mod) a lockfile must
+  be COMMITTED — present in the index, not just on disk, and not git-ignored. For go.mod the lockfile is
+  go.sum, required only when go.mod has a `require` line: a module that requires nothing has none.
 Frozen installs, in CI files (.github/workflows, .gitlab-ci.yml) and Containerfile*/Dockerfile*, for an
   ecosystem that has a lockfile: `uv sync` needs --frozen or --locked; `npm install` must be `npm ci`
-  (npm install -g is exempt); `cargo build` needs --locked; `mix deps.get` needs --check-locked. A
+  (npm install -g is exempt); `cargo build` needs --locked; `mix deps.get` needs --check-locked; a Go
+  command must not use -mod=mod, alone or in GOFLAGS, which lets a build rewrite go.mod. A
   `COPY` of a lockfile through an optional glob (`mix.lock*`) is a failure: it masks a missing lockfile.
-Not checked: shell scripts the CI calls, other ecosystems (Go, for one), and lines continued across
+Not checked: shell scripts the CI calls, other ecosystems, nested modules (only the root go.mod is read),
+  whether go.mod and go.sum are tidy (`go mod tidy -diff` does that), and lines continued across
   backslashes (the command and its flag are judged on one physical line).
 ```
 

@@ -17,6 +17,7 @@ printf '[project]\nname="p"\n' > pyproject.toml; echo l > uv.lock
 echo 'defmodule M do end' > mix.exs; echo l > mix.lock
 printf '[package]\nname="c"\n' > Cargo.toml; echo l > Cargo.lock
 echo '{}' > package.json; echo '{}' > package-lock.json
+printf 'module example.test/m\n\ngo 1.26.0\n\nrequire example.test/x v1.0.0\n' > go.mod; echo l > go.sum
 mkdir -p .github/workflows
 cat > .github/workflows/ci.yml <<'Y'
 jobs:
@@ -27,6 +28,8 @@ jobs:
       - run: npm install -g pnpm
       - run: cargo build --locked
       - run: mix deps.get --check-locked
+      - run: go build -mod=readonly ./...
+      - run: go test ./...
       # - run: npm install
 Y
 cat > Containerfile <<'Y'
@@ -52,6 +55,12 @@ git rm -q package-lock.json; git commit -qm x; t "package-lock.json absent" 1 'p
 git rm -q uv.lock; echo l > poetry.lock; git add poetry.lock; git commit -qm x; t "poetry.lock accepted for pyproject" 0 '!FAIL' $K; rs
 git rm -q package-lock.json; echo l > pnpm-lock.yaml; git add pnpm-lock.yaml; git commit -qm x; t "pnpm lock accepted for package.json" 0 '!FAIL' $K; rs
 git rm -q mix.exs mix.lock; git commit -qm x; t "no mix.exs: mix.lock not required" 0 '!mix' $K; rs
+git rm -q --cached go.sum; rm go.sum; git commit -qam x; t "go.sum absent while go.mod requires" 1 'go.mod has no committed lockfile' $K; rs
+git rm -q --cached go.sum; git commit -qm x; t "go.sum on disk but untracked" 1 'go.sum exists but is not committed' $K; rs
+git rm -q --cached go.sum; echo go.sum >> .gitignore; git commit -qam x; t "go.sum git-ignored" 1 'go.sum exists but is git-ignored' $K; rs
+printf 'module example.test/m\n\ngo 1.26.0\n' > go.mod; git rm -q --cached go.sum; rm go.sum; git commit -qam x; t "go.mod requiring nothing needs no go.sum" 0 'requires nothing: no go.sum needed' $K; rs
+printf 'module example.test/m\n\ngo 1.26.0\n\nrequire (\n\texample.test/x v1.0.0\n)\n' > go.mod; git rm -q --cached go.sum; rm go.sum; git commit -qam x; t "require block without go.sum" 1 'go.mod has no committed lockfile' $K; rs
+git rm -q go.mod go.sum; git commit -qm x; t "no go.mod: go.sum not required" 0 '!go\.(mod|sum)' $K; rs
 # --- frozen installs
 sed -i.b 's/uv sync --frozen/uv sync/' .github/workflows/ci.yml; t "uv sync unfrozen" 1 'ci.yml:[0-9]+: uv sync without' $K; rs
 sed -i.b 's/uv sync --frozen/uv sync --locked/' .github/workflows/ci.yml; t "uv sync --locked is fine" 0 '!FAIL' $K; rs
@@ -61,6 +70,11 @@ sed -i.b 's/cargo build --locked/cargo build --release/' .github/workflows/ci.ym
 sed -i.b 's/mix deps.get --check-locked/mix deps.get/' .github/workflows/ci.yml; t "mix deps.get unlocked" 1 'mix deps.get without --check-locked' $K; rs
 sed -i.b 's/RUN npm ci/RUN npm install/' Containerfile; t "npm install in a Containerfile" 1 'Containerfile:[0-9]+: npm install' $K; rs
 sed -i.b 's/COPY mix.exs mix.lock/COPY mix.exs mix.lock*/' Containerfile; t "COPY mix.lock* glob" 1 'optional glob' $K; rs
+sed -i.b 's/go build -mod=readonly/go build -mod=mod/' .github/workflows/ci.yml; t "go build -mod=mod in CI" 1 'ci.yml:[0-9]+: -mod=mod lets a build rewrite go.mod' $K; rs
+printf '  env:\n    GOFLAGS: -mod=mod -trimpath\n' >> .github/workflows/ci.yml; t "GOFLAGS carrying -mod=mod" 1 'ci.yml:[0-9]+: -mod=mod lets a build rewrite go.mod — GOFLAGS' $K; rs
+printf 'RUN go build -mod=mod ./...\n' >> Containerfile; t "go build -mod=mod in a Containerfile" 1 'Containerfile:[0-9]+: -mod=mod' $K; rs
+sed -i.b 's/go build -mod=readonly/go build -mod=vendor/' .github/workflows/ci.yml; t "-mod=vendor is fine" 0 '!FAIL' $K; rs
+printf '      # - run: go build -mod=mod ./...\n' >> .github/workflows/ci.yml; t "a commented -mod=mod is exempt" 0 '!FAIL' $K; rs
 printf 'default:\n  script:\n    - cargo build\n' > .gitlab-ci.yml; git add -A; git commit -qm x; t ".gitlab-ci.yml is scanned" 1 'gitlab-ci.yml:[0-9]+: cargo build' $K; rs
 git rm -q Cargo.lock Cargo.toml; sed -i.b 's/cargo build --locked/cargo build/' .github/workflows/ci.yml; git commit -qam x; t "unlocked cargo is ignored when there is no Cargo project" 0 '!cargo build without' $K; rs
 printf '    - run: cargo build  # --locked would go here\n' >> .github/workflows/ci.yml; t "a flag mentioned only in a trailing comment still exempts (known limit)" 0 '!FAIL' $K; rs

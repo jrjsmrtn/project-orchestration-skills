@@ -8,6 +8,23 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Added
+
+- **Go tooling in `setup-git-hooks`.** The skill named Go in its floor table and nowhere else, although the
+  other ecosystems had audit, lockfile and hook guidance. It now has, each checked on go1.27.4 with a planted
+  fault: a `govulncheck` row (exit 3 on a finding, any other non-zero exit means it could not run, `-mode=binary`
+  for artifacts, `-tags`); a `go.mod` + `go.sum` row (`go mod tidy -diff` exits 1 on drift, and `-mod=mod` is the
+  unfrozen install: it let a build rewrite `go.mod`); a note that `go mod init` writes the whole toolchain
+  version as the floor; a Go lefthook configuration, run as written, which fails on an unformatted staged file,
+  on drift, on a vulnerable dependency and on a missing `govulncheck`; a Go `audit` job for Step 9; and an
+  optional pin of the tool in `go.mod`, with what it costs. `staticcheck` and `golangci-lint` are optional, not
+  recommended. `setup-adrs` and `wrapup-sprint` name the Go commands too.
+- **`check-hygiene.sh` reads Go.** A `go.mod` with a `require` line needs a committed `go.sum` (a module that
+  requires nothing has none), and `-mod=mod`, alone or in `GOFLAGS`, fails in CI files and Containerfiles. 11 new
+  cases, each with its fault planted, on bash 5.3 and 3.2. The new check first repeated a mistake the script's own
+  comment warns of: a pattern that begins with `-` was read by `grep` as an option, so it reported nothing; its
+  test failed and the pattern is now passed with `-e`.
+
 ### Changed
 
 - **Tutorial "Bootstrap your first project with your agent": revised after two more runs**, on 2026-12-04 with 0.1.53.
