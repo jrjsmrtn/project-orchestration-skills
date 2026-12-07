@@ -96,7 +96,7 @@ mode is silent.
 
 | Setting | Value | Applies To |
 |---------|-------|------------|
-| Indent style | spaces | All files |
+| Indent style | spaces | All files, except Go: `gofmt` uses tabs |
 | Indent size | [2 or 4] | [Language-specific] |
 | Line length | [80/100/120] | All code |
 | End of line | lf | All files |
@@ -181,6 +181,11 @@ charset = utf-8
 
 [*.{ex,exs,js,ts,jsx,tsx,yaml,yml,json,md}]
 indent_size = 2
+
+# Go: gofmt indents with tabs and rewrites spaces, so an editor told to use spaces writes what the hook rejects.
+# Keep this section after [*], which is where a later section overrides an earlier one. A Go project only.
+[*.go]
+indent_style = tab
 
 [*.py]
 indent_size = 4

@@ -10,6 +10,9 @@
 #   - Go only, when go.mod has a `go` directive: no workflow under .github/workflows/ sets a `version:` (or
 #     `go-version:`) equal to that floor, because CI must build with the current toolchain; and a warning when more
 #     than one call site reads the toolchain from a manifest (`version-file`);
+#   - Go only, when go.mod and .editorconfig both exist: the last section of .editorconfig that matches *.go must
+#     not say `indent_style = space`, because gofmt indents with tabs and rewrites spaces. Sections `[*]`, `[*.go]`
+#     and `[*.{...,go,...}]` are read; an unset indent_style is not flagged; only the root .editorconfig is read;
 #   - when scripts/check-tool-pins.sh is present and executable: it is run on `reuse` and `gitleaks`, and any
 #     non-zero status from it (1 a floating or differing pin, 2 nothing found) counts as one failure.
 # Not checked here:
@@ -86,6 +89,28 @@ if [ -n "$floor" ]; then
   if [ "$n_manifest" -gt 1 ]; then
     echo "⚠ $n_manifest call sites read the toolchain from a manifest; only the floor job should"
     warnings=$((warnings + 1))
+  fi
+fi
+
+# Go indents with tabs. A section of .editorconfig that matches *.go and says `indent_style = space` makes editors
+# write what the gofmt hook then rejects. The LAST matching section wins, as in the EditorConfig specification.
+# Only the plain globs `*`, `*.go` and `*.{a,b,go}` are read.
+if [ -f go.mod ] && [ -f .editorconfig ]; then
+  go_indent=$(awk '
+    { sub(/\r$/, "") }
+    /^[[:space:]]*[#;]/ { next }
+    /^\[/ {
+      h = $0; gsub(/^\[|\][[:space:]]*$/, "", h)
+      applies = (h == "*" || h == "*.go" || (h ~ /^\*\.\{.*\}$/ && ("," substr(h, 4, length(h) - 4) ",") ~ /,go,/))
+      next
+    }
+    applies && /^[[:space:]]*indent_style[[:space:]]*=/ { v = $0; sub(/^[^=]*=[[:space:]]*/, "", v); sub(/[[:space:]]+$/, "", v); s = tolower(v) }
+    END { print s }' .editorconfig)
+  if [ "$go_indent" = space ]; then
+    echo "✗ .editorconfig sets indent_style = space for *.go, but gofmt indents with tabs"
+    errors=$((errors + 1))
+  elif [ "$go_indent" = tab ]; then
+    echo "✓ .editorconfig indents *.go with tabs"
   fi
 fi
 
