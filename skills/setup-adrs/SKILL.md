@@ -233,7 +233,7 @@ ADRs in `docs/adr/`, sprint plans in `docs/sprints/`, roadmap in `docs/roadmap/`
 **Pre-push** (thorough):
 - Linting / static analysis ([mix credo, ruff check, eslint, etc.])
 - Type checking ([Dialyzer, mypy, tsc, etc.])
-- Dependency scanning ([mix deps.audit, pip-audit, npm audit, cargo audit, govulncheck, etc.])
+- Dependency scanning (the tool for the stack is in `setup-git-hooks` `references/<ecosystem>.md`, under "Dependency audit")
 - Fast tests (exclude slow/integration)
 
 **CI** should run all pre-commit + pre-push checks, plus integration tests and coverage.
@@ -280,23 +280,26 @@ For **Elixir** projects, expand sections with:
 - ExUnit + StreamData (property-based testing)
 - BDD with Cucumber + Playwright (if user-facing)
 - usage_rules for Ash-based projects (AI documentation lookup)
-- mix format, mix credo --strict, Dialyzer
+- formatter, linter, type checking and dependency audit: see `setup-git-hooks` `references/elixir.md`
 - JUnit XML test reports
 
 For **Python** projects, expand sections with:
 - pytest + pytest-asyncio
 - BDD with Behave or pytest-bdd + Playwright (if user-facing)
-- ruff (format + lint), mypy (strict mode)
+- mypy (strict mode)
+- formatter, linter and dependency audit: see `setup-git-hooks` `references/python.md`
 
 For **Rust** projects, expand sections with:
 - cargo test + proptest (property-based)
-- cargo fmt, cargo clippy
+- formatter, linter and dependency audit: see `setup-git-hooks` `references/rust.md`
 
 For **Go** projects, expand sections with:
 - go test ./...
-- gofmt, go vet; a linter such as staticcheck only where every machine and CI has it (an absent tool must fail the gate)
-- govulncheck, and go mod tidy -diff to catch a go.mod or go.sum that has drifted
-- the floor and build versions apart (`go` line in go.mod versus `go-version:` in CI); see `setup-git-hooks`
+- formatter, linter, dependency audit and the floor versus build version: see `setup-git-hooks` `references/go.md`
+
+For **Node** projects, expand sections with:
+- the test runner and formatter the project chose
+- dependency audit and lockfile: see `setup-git-hooks` `references/node.md`
 
 For mature/security-sensitive projects, add:
 - Supply Chain Security (SLSA, EEF Ægis, OpenSSF)
