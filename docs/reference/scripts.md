@@ -220,6 +220,9 @@ It checks:
   - Go only, when go.mod has a `go` directive: no workflow under .github/workflows/ sets a `version:` (or
     `go-version:`) equal to that floor, because CI must build with the current toolchain; and a warning when more
     than one call site reads the toolchain from a manifest (`version-file`);
+  - Go only, when go.mod and .editorconfig both exist: the last section of .editorconfig that matches *.go must
+    not say `indent_style = space`, because gofmt indents with tabs and rewrites spaces. Sections `[*]`, `[*.go]`
+    and `[*.{...,go,...}]` are read; an unset indent_style is not flagged; only the root .editorconfig is read;
   - when scripts/check-tool-pins.sh is present and executable: it is run on `reuse` and `gitleaks`, and any
     non-zero status from it (1 a floating or differing pin, 2 nothing found) counts as one failure.
 Not checked here:

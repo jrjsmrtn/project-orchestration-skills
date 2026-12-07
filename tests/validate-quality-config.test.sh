@@ -41,6 +41,18 @@ mk; gomod; wf '        version-file: go.mod
 mk; gomod; wf '        version-file: go.mod'; t "one manifest call site does not" 0 'Warnings: 0' V
 mk; gomod; wf '        version-file: go.mod
         version-file: go.mod'; t "a warning leaves the exit code at 0" 0 'Validation PASSED' V
+ec(){ printf '%b' "$1" > .editorconfig; }
+mk; gomod; ec '[*]\nindent_style = space\n'; t "Go: [*] with spaces fails" 1 '✗ .editorconfig sets indent_style = space for \*\.go' V
+mk; gomod; ec '[*]\nindent_style = space\n\n[*.go]\nindent_style = tab\n'; t "Go: a later [*.go] with tabs passes" 0 '✓ .editorconfig indents \*\.go with tabs' V
+mk; gomod; ec '[*]\nindent_style = space\n\n[*.{ex,go}]\nindent_style = tab\n'; t "Go: tabs through a brace glob" 0 '✓ .editorconfig indents' V
+mk; gomod; ec '[*]\nindent_style = tab\n'; t "Go: [*] with tabs passes" 0 '✓ .editorconfig indents' V
+mk; gomod; ec '[*.go]\nindent_style = tab\n\n[*]\nindent_style = space\n'; t "Go: a later [*] with spaces wins over an earlier [*.go]" 1 'indent_style = space for' V
+mk; gomod; ec '[*]\nindent_style = space\n\n[*.go]\nindent_style = tab\n\n[*.go]\nindent_style = space\n'; t "Go: the last matching section wins" 1 'indent_style = space for' V
+mk; gomod; ec '[*]\nindent_style = space\n\n[*.{ex,go}]\nindent_style = tab\n\n[*.py]\nindent_style = space\n'; t "Go: a later section for another language does not count" 0 '✓ .editorconfig indents' V
+mk; gomod; ec '[*]\r\nindent_style = space\r\n'; t "Go: CRLF line endings are read" 1 'indent_style = space for' V
+mk; gomod; ec '# [*.go]\n[*.py]\nindent_style = space\n'; t "Go: another language's spaces are not flagged" 0 '!indent_style' V
+mk; gomod; ec 'root = true\n[*]\nindent_size = 2\n'; t "Go: no indent_style at all is not flagged" 0 'Validation PASSED' V
+mk; ec '[*]\nindent_style = space\n'; t "no go.mod: spaces are fine" 0 'Validation PASSED' V
 mk; stub 0; t "tool pins check passes" 0 'Validation PASSED' V
 mk; stub 1; t "tool pins check fails" 1 'Errors: 1' V
 mk; stub 2; t "tool pins check finds nothing (exit 2) is an error" 1 'Errors: 1' V

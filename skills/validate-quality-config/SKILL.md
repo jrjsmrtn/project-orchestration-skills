@@ -92,7 +92,7 @@ Expected values to extract:
 ```bash
 echo "Checking .editorconfig..."
 
-# Check indent_style
+# Check indent_style (a Go project indents *.go with tabs, because gofmt does: expect "indent_style = tab" in its [*.go] section)
 grep -q "indent_style = space" .editorconfig && echo "✓ indent_style" || echo "✗ indent_style mismatch"
 
 # Check Python indent
@@ -315,6 +315,10 @@ The script is [`scripts/validate-quality-config.sh`](scripts/validate-quality-co
 It accepts either hook manager's configuration: `.pre-commit-config.yaml`, or lefthook's (`lefthook.yml` or
 `.lefthook.yml`, and the other names its header lists). The cross-check commands earlier in this skill read
 `.pre-commit-config.yaml`; in a lefthook project, read the same facts from its `run:` commands instead.
+
+For a Go project it also fails an `.editorconfig` whose last section matching `*.go` says `indent_style = space`:
+`gofmt` indents with tabs, so editors would write what the `gofmt` hook rejects. An `.editorconfig` that sets no
+`indent_style` for Go files is not flagged.
 
 ## Outputs
 

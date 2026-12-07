@@ -32,6 +32,16 @@ During development the patch level is bumped per change (`0.1.x`).
   `Co-Authored-By:` trailer. In both the copy command was refused by the run's permissions and the agent got the
   script in another way, once without saying so. The page now has the reader compare the script with `cmp`.
 
+### Fixed
+
+- **A Go project got an `.editorconfig` that fought `gofmt`.** `setup-git-hooks` Step 1 set `indent_style = space`
+  for every file and had no Go section, and `gofmt` indents with tabs (it lists a space-indented file as
+  unformatted, checked on go1.27.4). An editor following the file would write what the project's own `gofmt` hook
+  rejects. The template now has a `[*.go]` section with `indent_style = tab`, the Formatting Standards table says
+  so, and `validate-quality-config.sh` fails a Go project whose last section matching `*.go` says
+  `indent_style = space` (11 new cases, on bash 5.3 and 3.2; the previous template fails the new check, the new one
+  passes). `validate-quality-config` Step 3 no longer expects spaces for Go.
+
 ## [0.1.53] - 2026-12-04
 
 ### Fixed
