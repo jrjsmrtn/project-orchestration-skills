@@ -142,7 +142,7 @@ repos:
 
 ## CI audit job
 
-The job installs `cargo-audit` at a pinned version and scans with the **build** toolchain, not the floor (`cargo-audit` 0.23.0 needs rustc 1.88, above many floors). The `rustup` lines assume a runner that ships `rustup`, as the GitHub-hosted Ubuntu images do; that was not run here.
+The job installs `cargo-audit` at a pinned version and scans with the **build** toolchain, not the floor (`cargo-audit` 0.23.0 needs rustc 1.88, above many floors). The `rustup` lines assume a runner that ships `rustup`, as the GitHub-hosted Ubuntu images do; that ran on 2026-12-07 on `ubuntu-latest`. The job was green on a project with no dependencies and red (exit 1, `RUSTSEC-2021-0003` in `smallvec` 1.6.0) with that crate planted. `cargo install cargo-audit` compiles the tool from source, and the whole job took about 5 minutes there, against under a minute for the other ecosystems' audit jobs.
 
 ```yaml
 # .github/workflows/ci.yml (excerpt)
