@@ -386,7 +386,7 @@ This skill creates/updates:
 
 ```bash
 # Verify all tests pass
-mix test  # or pytest, cargo test, etc.
+mix test  # or pytest, cargo test, go test ./..., etc.
 
 # Verify changelog has new version
 grep "## \[0.1.x\]" CHANGELOG.md

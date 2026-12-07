@@ -153,7 +153,7 @@ This project follows [AI-Assisted Project Orchestration patterns](https://github
 
 ### 1. Testing Strategy
 
-- **Framework**: [ecosystem-specific: ExUnit, pytest, cargo test, etc.]
+- **Framework**: [ecosystem-specific: ExUnit, pytest, cargo test, go test, etc.]
 - **Approach**: TDD — Red-Green-Refactor cycle
 - **Coverage target**: >80% for core logic
 - **Test organization**:
@@ -219,7 +219,7 @@ ADRs in `docs/adr/`, sprint plans in `docs/sprints/`, roadmap in `docs/roadmap/`
 
 - **Editor configuration**: `.editorconfig` for consistent whitespace across editors
 - **Markdown formatting**: dprint (preferred) or prettier
-- **Code formatting**: [ecosystem-specific: mix format, ruff format, cargo fmt, etc.]
+- **Code formatting**: [ecosystem-specific: mix format, ruff format, cargo fmt, gofmt, etc.]
 
 ### 10. Quality Automation
 
@@ -233,7 +233,7 @@ ADRs in `docs/adr/`, sprint plans in `docs/sprints/`, roadmap in `docs/roadmap/`
 **Pre-push** (thorough):
 - Linting / static analysis ([mix credo, ruff check, eslint, etc.])
 - Type checking ([Dialyzer, mypy, tsc, etc.])
-- Dependency scanning ([mix deps.audit, pip-audit, npm audit, cargo audit, etc.])
+- Dependency scanning ([mix deps.audit, pip-audit, npm audit, cargo audit, govulncheck, etc.])
 - Fast tests (exclude slow/integration)
 
 **CI** should run all pre-commit + pre-push checks, plus integration tests and coverage.
@@ -291,6 +291,12 @@ For **Python** projects, expand sections with:
 For **Rust** projects, expand sections with:
 - cargo test + proptest (property-based)
 - cargo fmt, cargo clippy
+
+For **Go** projects, expand sections with:
+- go test ./...
+- gofmt, go vet; a linter such as staticcheck only where every machine and CI has it (an absent tool must fail the gate)
+- govulncheck, and go mod tidy -diff to catch a go.mod or go.sum that has drifted
+- the floor and build versions apart (`go` line in go.mod versus `go-version:` in CI); see `setup-git-hooks`
 
 For mature/security-sensitive projects, add:
 - Supply Chain Security (SLSA, EEF Ægis, OpenSSF)
