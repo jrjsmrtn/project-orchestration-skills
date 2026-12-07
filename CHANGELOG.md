@@ -10,6 +10,7 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- Docs: the QA-configuration presentation gains a slide on the per-ecosystem reference files (what each holds, what to ask, what to do for a stack with none, and the 182-day freshness gate). Nothing else in `docs/` described the old inline layout, so no other page changed.
 - The CI `audit` jobs in the Go, Elixir, Rust, Python and Node references were run on GitHub-hosted `ubuntu-latest` runners (2026-12-07): each is green on a clean project and red on a planted known-vulnerable dependency, failing at its audit step (Go exit 3, the others exit 1). The references say so, in place of "not run".
 - Python reference: `astral-sh/setup-uv` has no floating `v10` tag, only `v10.x.y`, so the pin comment reads `# v10.4.2` and says why. Anyone following the old comment would look for a tag that does not exist.
 - Rust reference: `cargo install cargo-audit` compiles from source and the job took about 5 minutes, against under a minute for the others. Go's `setup-go` line gains its `# v7` comment.
