@@ -137,6 +137,24 @@ Build with the current version, never the floor. Prove the floor in one separate
 
 ---
 
+## Each stack's facts live in one file
+
+Go, Elixir, Rust, Python and Node each have a reference file in the skill. It holds what is true of that stack and nothing else:
+
+- the toolchain floor and the build version
+- formatting and `.editorconfig`
+- the dependency audit tool and how to read its exit code
+- the lockfile and the frozen install
+- the hook configuration, and the CI `audit` job
+
+**What you ask:** name your stack. The agent reads that stack's file.
+
+**For any other stack** there is no file, only the principles. Check the commands the agent picks.
+
+**How you know it is current:** each file carries a `last-reviewed` date, and a gate in the plugin repository fails a file older than 182 days.
+
+---
+
 ## The second skill: validate-quality-config
 
 It checks the chain from the reference document down to CI, and one more property:
