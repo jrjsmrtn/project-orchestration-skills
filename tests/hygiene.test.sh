@@ -66,6 +66,22 @@ sed -i.b 's/uv sync --frozen/uv sync/' .github/workflows/ci.yml; t "uv sync unfr
 sed -i.b 's/uv sync --frozen/uv sync --locked/' .github/workflows/ci.yml; t "uv sync --locked is fine" 0 '!FAIL' $K; rs
 sed -i.b 's/npm ci$/npm install/' .github/workflows/ci.yml; t "npm install in CI" 1 'use npm ci' $K; rs
 t "npm install -g and a commented npm install are exempt" 0 '!use npm ci' $K
+# --frozen installs the lock without checking it, so something must check it. The base project's check is the
+# Containerfile's `uv sync --locked`; nolock turns that into --frozen, leaving nothing that checks.
+# (the backup must go: Containerfile.b would be scanned as a Containerfile and still holds --locked)
+nolock(){ sed -i.b 's/uv sync --locked/uv sync --frozen/' Containerfile; rm Containerfile.b; }
+ci(){ printf '      - run: %s\n' "$1" >> .github/workflows/ci.yml; }
+nolock; t "--frozen with no lock check fails" 1 'ci.yml:[0-9]+: uv sync --frozen, and nothing checks the lock' $K; t "...in the Containerfile too" 1 'Containerfile:[0-9]+: uv sync --frozen, and nothing checks' $K; rs
+nolock; ci 'uv lock --check'; t "uv lock --check satisfies it" 0 '!FAIL' $K; rs
+nolock; ci 'uv lock --locked'; t "uv lock --locked satisfies it" 0 '!FAIL' $K; rs
+nolock; ci 'uv export --locked --no-hashes'; t "uv export --locked satisfies it" 0 '!FAIL' $K; rs
+nolock; ci 'uv run --locked pytest'; t "uv run --locked satisfies it" 0 '!FAIL' $K; rs
+nolock; printf 'env:\n  UV_LOCKED: "1"\n' >> .github/workflows/ci.yml; t "UV_LOCKED set in CI satisfies it" 0 '!FAIL' $K; rs
+nolock; ci 'uv lock --check-exists'; t "uv lock --check-exists is not a lock check" 1 'nothing checks the lock' $K; rs
+nolock; ci 'uv sync --frozen  # TODO: uv lock --check'; t "a lock check in a trailing comment does not count" 1 'nothing checks the lock' $K; rs
+nolock; printf '      # - run: uv lock --check\n' >> .github/workflows/ci.yml; t "a commented-out lock check does not count" 1 'nothing checks the lock' $K; rs
+nolock; ci 'uv run --frozen pytest && pip install --locked x'; t "--locked on another command does not count" 1 'nothing checks the lock' $K; rs
+nolock; git rm -q pyproject.toml uv.lock; git commit -qm x; t "--frozen is ignored when there is no Python project" 0 '!nothing checks the lock' $K; rs
 sed -i.b 's/cargo build --locked/cargo build --release/' .github/workflows/ci.yml; t "cargo build unlocked" 1 'cargo build without --locked' $K; rs
 sed -i.b 's/mix deps.get --check-locked/mix deps.get/' .github/workflows/ci.yml; t "mix deps.get unlocked" 1 'mix deps.get without --check-locked' $K; rs
 sed -i.b 's/RUN npm ci/RUN npm install/' Containerfile; t "npm install in a Containerfile" 1 'Containerfile:[0-9]+: npm install' $K; rs

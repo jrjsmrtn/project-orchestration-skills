@@ -53,7 +53,7 @@ Tool: `pip-audit`, which checks known CVEs (PyPI / OSV). Install it with `pip in
 
 | Ecosystem | Lockfile (commit it) | Frozen/locked install (CI + containers) |
 |-----------|----------------------|------------------------------------------|
-| Python (uv) | `uv.lock` | `uv sync --locked` (`--frozen` is accepted, but does not check the lock: see below) |
+| Python (uv) | `uv.lock` | `uv sync --locked` (`--frozen` passes only beside a lock check: see below) |
 
 **Corrected: `--frozen` does not fail on a stale lock, `--locked` does.** With `requests==2.19.0` added to `pyproject.toml` and the lock not regenerated (uv 0.13.0):
 
@@ -64,6 +64,8 @@ Tool: `pip-audit`, which checks known CVEs (PyPI / OSV). Install it with `pip in
 | `uv sync --frozen` | **0** | installed the old lock as it stood; `requests` was **not** installed |
 
 `--frozen` is the deterministic install (it fails only when `uv.lock` is missing: exit 1), but it is not a drift check. Use `uv sync --locked` in CI and containers, or add `uv lock --check` beside `--frozen`. All three exit 0 on a current lock.
+
+`check-hygiene.sh` asserts this: `uv sync --frozen` fails unless a CI file or Containerfile also checks the lock. `--frozen` stays valid for an early container layer, where uv cannot check the lock before the project's `pyproject.toml` files are copied ([uv's Docker guide](https://docs.astral.sh/uv/guides/integration/docker/) uses it there).
 
 ## Hook configuration
 

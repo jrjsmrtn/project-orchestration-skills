@@ -183,8 +183,10 @@ Lockfiles: for each manifest found (pyproject.toml, mix.exs, Cargo.toml, package
   be COMMITTED — present in the index, not just on disk, and not git-ignored. For go.mod the lockfile is
   go.sum, required only when go.mod has a `require` line: a module that requires nothing has none.
 Frozen installs, in CI files (.github/workflows, .gitlab-ci.yml) and Containerfile*/Dockerfile*, for an
-  ecosystem that has a lockfile: `uv sync` needs --locked (also fails when uv.lock is out of date) or --frozen
-  (installs the lock as it stands and does not check it); `npm install` must be `npm ci`
+  ecosystem that has a lockfile: `uv sync` needs --locked (also fails when uv.lock is out of date) or --frozen.
+  --frozen installs the lock as it stands without checking it, so it passes only when one of these files also
+  checks the lock: `uv lock --check` (or --locked), --locked on `uv sync`, `uv run` or `uv export`, or UV_LOCKED
+  set to 1 or true. A check in a git hook or a script is not seen. `npm install` must be `npm ci`
   (npm install -g is exempt); `cargo build` needs --locked; `mix deps.get` needs --check-locked; a Go
   command must not use -mod=mod, alone or in GOFLAGS, which lets a build rewrite go.mod. A
   `COPY` of a lockfile through an optional glob (`mix.lock*`) is a failure: it masks a missing lockfile.
