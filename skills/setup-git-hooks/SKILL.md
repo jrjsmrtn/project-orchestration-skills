@@ -739,6 +739,8 @@ pre-push:
       root: "native/{nif_name}/"
 ```
 
+`dprint check` needs a `dprint.json`: without one it exits 11 ("No config file found"), so every commit that stages a `.md` file is blocked. If the project has none, create it before adding the hook (`echo '{}' > dprint.json && dprint config add markdown`), or drop the `format-markdown` command.
+
 ### Step 6: Install Hooks
 
 ```bash

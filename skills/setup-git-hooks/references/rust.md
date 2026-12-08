@@ -9,7 +9,7 @@ sources:
 
 # Rust Quality Reference
 
-Moved out of `SKILL.md` on 2026-12-07: the floor row, the audit row and the lockfile row are unchanged, and the Rust lines that sat in the Elixir + Rust-NIF lefthook block are reused in the standalone configuration below (that block stays in `SKILL.md`). Checked that day with cargo 1.100.0, clippy 0.1.100, rustfmt 1.11.0 and cargo-audit 0.22.1 (advisory database of 1627 advisories), lefthook 2.2.4 and pre-commit 4.7.0, in scratch crates outside any repository, with a negative control for each gate: unformatted code, a clippy warning, a missing and a stale `Cargo.lock`, a vulnerable pin, a `rust-version` newer than the toolchain. The older toolchain was rustc 1.80.1 installed through rustup into a throw-away `RUSTUP_HOME`. The lefthook file passed `lefthook validate` and both hook stages were run; the pre-commit file passed `validate-config` and both stages were run, and its `rev:` pins are the newest tags (`pre-commit-hooks` v6.0.0, `gitleaks` v8.30.1) with every hook id resolved at them. **Not run:** the CI job (no runner), `cargo install cargo-audit` to completion, a Cargo workspace with several members, `cargo audit` on an unmaintained or yanked dependency (a warning, not a vulnerability), and the NIF layout with `root:`.
+Moved out of `SKILL.md` on 2026-12-07: the floor row, the audit row and the lockfile row are unchanged, and the Rust lines that sat in the Elixir + Rust-NIF lefthook block are reused in the standalone configuration below (that block stays in `SKILL.md`). Checked that day with cargo 1.100.0, clippy 0.1.100, rustfmt 1.11.0 and cargo-audit 0.22.1 (advisory database of 1627 advisories), lefthook 2.2.4 and pre-commit 4.7.0, in scratch crates outside any repository, with a negative control for each gate: unformatted code, a clippy warning, a missing and a stale `Cargo.lock`, a vulnerable pin, a `rust-version` newer than the toolchain. The older toolchain was rustc 1.80.1 installed through rustup into a throw-away `RUSTUP_HOME`. The lefthook file passed `lefthook validate` and both hook stages were run; the pre-commit file passed `validate-config` and both stages were run, and its `rev:` pins are the newest tags (`pre-commit-hooks` v6.0.0, `gitleaks` v8.30.1) with every hook id resolved at them. **Not run:** a Cargo workspace with several members, `cargo audit` on an unmaintained or yanked dependency (a warning, not a vulnerability), and the NIF layout with `root:`.
 
 ## Toolchain floor and build version
 
@@ -139,6 +139,8 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 ```
+
+**Both configurations on a runner.** They ran on `ubuntu-latest` on 2026-12-08 (lefthook 2.3.2, pre-commit 4.7.0, gitleaks 8.30.1, dprint 0.66.2), on a small project with the stable toolchain and `cargo-audit` 0.23.0: both stages passed on the clean tree, and a planted format fault failed the pre-commit stage, a failing test failed the pre-push stage and a staged fake token failed `gitleaks`. No fault was planted for `cargo audit` in this run; `clippy` also rejected the planted failing test.
 
 ## CI audit job
 
