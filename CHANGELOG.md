@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.57] - 2026-12-08
+
 ### Changed
 
 - The hook configurations in the five references were run on GitHub-hosted runners (2026-12-08): lefthook for all five and the pre-commit framework for Elixir, Rust, Python and Node passed both stages on a clean project and rejected a format fault, a failing test and a staged secret. Each reference records it and names the checks no fault was planted for, and the "not run" statements the run made out of date are corrected. The Node reference notes that `prettier` covers JSON, YAML and Markdown, so an existing project needs one `prettier --write .`.
