@@ -12,7 +12,7 @@ sources:
 
 # Python Quality Reference
 
-Moved out of `SKILL.md` on 2026-12-07; the text is moved as it was, except where a line says it was corrected. Measured that day, in scratch projects outside any repository, with uv 0.13.0, ruff 0.17.0, pip-audit 2.10.1, lefthook 2.2.4, pre-commit 4.6.2 and CPython 3.14.10 (3.13.18 for the floor check). Run: the exit codes of `ruff format --check` and `ruff check`; `uv lock --check`, `uv sync --locked` and `uv sync --frozen` on a current and on a stale lock; `pip-audit` on a vulnerable and a clean pin, by requirements file, by project path and bare; `lefthook validate` and a `lefthook run pre-commit` on the YAML below; `pre-commit validate-config` and `pre-commit run` (both stages) on the YAML below, with `gitleaks` skipped. Each check was also fed a bad input and failed as it should. **Not run:** the `gitleaks` pre-commit hook (only its id at the pinned tag), `dprint`, the GitHub Actions job (its commands were run locally, the workflow was not), `mypy` and `pytest` on a real codebase, and `pip-audit --fix`. Vulnerability counts in this file move daily; the exit codes do not.
+Moved out of `SKILL.md` on 2026-12-07; the text is moved as it was, except where a line says it was corrected. Measured that day, in scratch projects outside any repository, with uv 0.13.0, ruff 0.17.0, pip-audit 2.10.1, lefthook 2.2.4, pre-commit 4.6.2 and CPython 3.14.10 (3.13.18 for the floor check). Run: the exit codes of `ruff format --check` and `ruff check`; `uv lock --check`, `uv sync --locked` and `uv sync --frozen` on a current and on a stale lock; `pip-audit` on a vulnerable and a clean pin, by requirements file, by project path and bare; `lefthook validate` and a `lefthook run pre-commit` on the YAML below; `pre-commit validate-config` and `pre-commit run` (both stages) on the YAML below, with `gitleaks` skipped. Each check was also fed a bad input and failed as it should. **Not run** that day (the `gitleaks` hook, `dprint` and the GitHub Actions job have run on a runner since): `mypy` and `pytest` on a real codebase, and `pip-audit --fix`. Vulnerability counts in this file move daily; the exit codes do not.
 
 ## Toolchain floor and build version
 
@@ -104,6 +104,8 @@ pre-push:
       run: pytest -m "not slow and not integration"
 ```
 
+`dprint check` needs a `dprint.json`: without one it exits 11 ("No config file found"), so every commit that stages a `.md` file is blocked. If the project has none, create it before adding the hook (`echo '{}' > dprint.json && dprint config add markdown`), or drop the `format-markdown` command.
+
 ### pre-commit framework
 
 Corrected: the ruff pin was `v0.1.9`; it is now `v0.17.6`, the current tag, and the hook id `ruff` (kept upstream only as a "legacy alias") is `ruff-check`. `pip-audit` became `pip-audit .`. The other two `rev:` values were already current: `pre-commit-hooks` v6.0.0 and `gitleaks` v8.30.1 are the newest tags (`git ls-remote`, 2026-12-07), and every hook id below exists at its tag. `pre-commit validate-config` accepts the file and rejects a malformed one. `pre-commit run --all-files` failed `ruff format` on `x=1` (it also rewrites the file, so the commit stops once and passes on the second try) and passed on `x = 1`; `--hook-stage pre-push` failed `pip-audit` on a planted pin.
@@ -157,6 +159,8 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 ```
+
+**Both configurations on a runner.** They ran on `ubuntu-latest` on 2026-12-08 (lefthook 2.3.2, pre-commit 4.7.0, gitleaks 8.30.1, dprint 0.66.2), on a small project with Python 3.14: both stages passed on the clean tree, and a planted format fault failed the pre-commit stage, a failing test failed the pre-push stage and a staged fake token failed `gitleaks`. No fault was planted for `ruff check`, `mypy`, `pip-audit` or `dprint check` in this run.
 
 ## CI audit job
 

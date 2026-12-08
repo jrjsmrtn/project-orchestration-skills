@@ -10,6 +10,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- The hook configurations in the five references were run on GitHub-hosted runners (2026-12-08): lefthook for all five and the pre-commit framework for Elixir, Rust, Python and Node passed both stages on a clean project and rejected a format fault, a failing test and a staged secret. Each reference records it and names the checks no fault was planted for, and the "not run" statements the run made out of date are corrected. The Node reference notes that `prettier` covers JSON, YAML and Markdown, so an existing project needs one `prettier --write .`.
+- `setup-git-hooks`: the hook configurations that run `dprint check` (Elixir, Go, Python and the multi-language block) now say that a `dprint.json` is required. Without one `dprint check` exits 11, so a copied configuration blocked every commit staging a Markdown file.
 - Docs: the QA-configuration presentation gains a slide on the per-ecosystem reference files (what each holds, what to ask, what to do for a stack with none, and the 182-day freshness gate). Nothing else in `docs/` described the old inline layout, so no other page changed.
 - The CI `audit` jobs in the Go, Elixir, Rust, Python and Node references were run on GitHub-hosted `ubuntu-latest` runners (2026-12-07): each is green on a clean project and red on a planted known-vulnerable dependency, failing at its audit step (Go exit 3, the others exit 1). The references say so, in place of "not run".
 - Python reference: `astral-sh/setup-uv` has no floating `v10` tag, only `v10.x.y`, so the pin comment reads `# v10.4.2` and says why. Anyone following the old comment would look for a tag that does not exist.

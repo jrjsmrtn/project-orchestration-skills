@@ -95,6 +95,8 @@ pre-push:
       run: scripts/check-hygiene.sh
 ```
 
+`dprint check` needs a `dprint.json`: without one it exits 11 ("No config file found"), so every commit that stages a `.md` file is blocked. If the project has none, create it before adding the hook (`echo '{}' > dprint.json && dprint config add markdown`), or drop the `format-markdown` command.
+
 The core is `gofmt`, `go vet`, `go test`, `govulncheck` and `gitleaks`. A missing `govulncheck` is "command not found", a non-zero exit, so it fails
 rather than skips; do not wrap it in the `command -v … || echo skipping` form. Run `govulncheck` in CI as well
 (Step 9): the hook is bypassable, the CI job is not. `go mod tidy -diff` needs the module cache, so a first run
@@ -112,6 +114,8 @@ requirements) and `go.sum` from none to 12 lines, then 22 after the `go mod tidy
 needed (`go mod tidy -diff` exits 1 until then). The built binary gained no dependency, but `syft` on the source
 tree lists the tool's modules as packages of the project.
 Choose it knowingly; the install in CI above is the default.
+
+**On a runner.** The lefthook configuration ran on `ubuntu-latest` on 2026-12-08 (lefthook 2.3.2, pre-commit 4.7.0, gitleaks 8.30.1, dprint 0.66.2), on a small project with go1.27.4: both stages passed on the clean tree, and a planted format fault failed the pre-commit stage, a failing test failed the pre-push stage and a staged fake token failed `gitleaks`. No fault was planted for `go vet`, `dprint check`, `go mod tidy -diff`, `govulncheck` or the hygiene script in this run.
 
 ### pre-commit framework
 

@@ -8,7 +8,7 @@ sources:
 
 # Elixir Quality Reference
 
-Moved out of `SKILL.md` on 2026-12-07. Checked that day with Mix 1.20.2 on OTP 29: `mix format --check-formatted`, `mix compile --warnings-as-errors`, `mix deps.get --check-locked` and `mix help hex.audit` ran on a new project, and `mix credo`, `mix dialyzer` and `mix deps.audit` were confirmed to be absent until a dependency adds them. The `credo`, `dialyxir` and pre-commit configurations were not run, but the `rev:` pins were moved to the current tags (`pre-commit-hooks` v6.0.0, `gitleaks` v8.30.1) after confirming every hook id they use exists at those tags.
+Moved out of `SKILL.md` on 2026-12-07. Checked that day with Mix 1.20.2 on OTP 29: `mix format --check-formatted`, `mix compile --warnings-as-errors`, `mix deps.get --check-locked` and `mix help hex.audit` ran on a new project, and `mix credo`, `mix dialyzer` and `mix deps.audit` were confirmed to be absent until a dependency adds them. The `credo`, `dialyxir` and pre-commit configurations were run on a runner the next day (see Hook configuration). The `rev:` pins were moved to the current tags (`pre-commit-hooks` v6.0.0, `gitleaks` v8.30.1) after confirming every hook id they use exists at those tags.
 
 ## Toolchain floor and build version
 
@@ -75,6 +75,8 @@ pre-push:
       run: mix hex.audit
 ```
 
+`dprint check` needs a `dprint.json`: without one it exits 11 ("No config file found"), so every commit that stages a `.md` file is blocked. If the project has none, create it before adding the hook (`echo '{}' > dprint.json && dprint config add markdown`), or drop the `format-markdown` command.
+
 ### pre-commit framework
 
 ```yaml
@@ -140,6 +142,8 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 ```
+
+**Both configurations on a runner.** They ran on `ubuntu-latest` on 2026-12-08 (lefthook 2.3.2, pre-commit 4.7.0, gitleaks 8.30.1, dprint 0.66.2), on a small project with OTP 27 and Elixir 1.18, with `credo`, `dialyxir` and `mix_audit` as dependencies: both stages passed on the clean tree, and a planted format fault failed the pre-commit stage, a failing test failed the pre-push stage and a staged fake token failed `gitleaks`. No fault was planted for compile warnings, `credo`, `dialyzer`, `deps.audit`, `hex.audit` or `dprint check` in this run.
 
 ## CI audit job
 

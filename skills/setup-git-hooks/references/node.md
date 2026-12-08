@@ -10,7 +10,7 @@ sources:
 
 # Node Quality Reference
 
-Moved out of `SKILL.md` on 2026-12-07: the floor row, the lockfile row and the `.editorconfig` section that covers `js`/`ts`, text unchanged. The audit, hook and CI sections are new: `SKILL.md` had no Node row in its audit table and no Node hook or CI configuration. Everything new was run on 2026-12-07 in scratch projects with npm 11.21.2 on Node 24.22.3, prettier 3.10.2, eslint 10.16.0, lefthook 2.2.4 and pre-commit 4.7.0. Run: `npm ci` without a lockfile and out of sync, `npm audit` on `minimist@1.2.0` and on `left-pad@1.3.0`, `npm audit` with an unreachable registry, `engines.node` with and without `engine-strict`, `lefthook validate` and `lefthook run` of both hook stages against bad and good input, `pre-commit run` of both stages, and prettier reading `.editorconfig`. Not run: `yarn`, `pnpm` and `bun` equivalents, TypeScript projects (`typescript-eslint`, `tsc --noEmit`), a monorepo or `workspaces`, `npm audit signatures` on a project with a private registry, and the CI job itself (no runner; Node 26 is listed as LTS by nodejs.org but was not installed, so the CI build line is untested here). The two `gitleaks` hooks ran only inside the pre-commit framework, not under lefthook.
+Moved out of `SKILL.md` on 2026-12-07: the floor row, the lockfile row and the `.editorconfig` section that covers `js`/`ts`, text unchanged. The audit, hook and CI sections are new: `SKILL.md` had no Node row in its audit table and no Node hook or CI configuration. Everything new was run on 2026-12-07 in scratch projects with npm 11.21.2 on Node 24.22.3, prettier 3.10.2, eslint 10.16.0, lefthook 2.2.4 and pre-commit 4.7.0. Run: `npm ci` without a lockfile and out of sync, `npm audit` on `minimist@1.2.0` and on `left-pad@1.3.0`, `npm audit` with an unreachable registry, `engines.node` with and without `engine-strict`, `lefthook validate` and `lefthook run` of both hook stages against bad and good input, `pre-commit run` of both stages, and prettier reading `.editorconfig`. Not run: `yarn`, `pnpm` and `bun` equivalents, TypeScript projects (`typescript-eslint`, `tsc --noEmit`), a monorepo or `workspaces` and `npm audit signatures` on a project with a private registry. The CI job, Node 26 and the `gitleaks` command under lefthook have run on a runner since (see Hook configuration and CI audit job).
 
 ## Toolchain floor and build version
 
@@ -174,6 +174,8 @@ repos:
 `--hook-stage pre-push` ran: prettier failed on two unformatted files, and the `npm audit` hook went from Passed to
 **Failed** once `minimist@1.2.0` was added. `end-of-file-fixer` also **rewrites** the files it fails on (it
 reported `Fixing package.json`), so a first run in a dirty tree changes the working tree.
+
+**Both configurations on a runner.** They ran on `ubuntu-latest` on 2026-12-08 (lefthook 2.3.2, pre-commit 4.7.0, gitleaks 8.30.1, dprint 0.66.2), on a small project with Node 26: both stages passed on the clean tree, and a planted format fault failed the pre-commit stage, a failing test failed the pre-push stage and a staged fake token failed `gitleaks`. No fault was planted for `eslint`, `npm ci --dry-run` or `npm audit` in this run. The project's files were prettier-formatted first: the `prettier` hook covers JSON, YAML and Markdown too, so an existing project fails until `prettier --write .` has run once.
 
 ## CI audit job
 
