@@ -10,8 +10,10 @@
 #   be COMMITTED — present in the index, not just on disk, and not git-ignored. For go.mod the lockfile is
 #   go.sum, required only when go.mod has a `require` line: a module that requires nothing has none.
 # Frozen installs, in CI files (.github/workflows, .gitlab-ci.yml) and Containerfile*/Dockerfile*, for an
-#   ecosystem that has a lockfile: `uv sync` needs --locked (also fails when uv.lock is out of date) or --frozen
-#   (installs the lock as it stands and does not check it); `npm install` must be `npm ci`
+#   ecosystem that has a lockfile: `uv sync` needs --locked (also fails when uv.lock is out of date) or --frozen.
+#   --frozen installs the lock as it stands without checking it, so it passes only when one of these files also
+#   checks the lock: `uv lock --check` (or --locked), --locked on `uv sync`, `uv run` or `uv export`, or UV_LOCKED
+#   set to 1 or true. A check in a git hook or a script is not seen. `npm install` must be `npm ci`
 #   (npm install -g is exempt); `cargo build` needs --locked; `mix deps.get` needs --check-locked; a Go
 #   command must not use -mod=mod, alone or in GOFLAGS, which lets a build rewrite go.mod. A
 #   `COPY` of a lockfile through an optional glob (`mix.lock*`) is a failure: it masks a missing lockfile.
@@ -112,6 +114,20 @@ scan() { # $1 ecosystem  $2 message  $3 grep -E pattern for the offending line  
   done
 }
 scan uv "uv sync without --frozen or --locked" 'uv sync' '(--frozen|--locked)'
+# --frozen alone is right for an early container layer (uv cannot check the lock before the project's
+# pyproject.toml files are copied), so it is judged across all the files, not line by line. Comments are
+# stripped from the evidence: a lock check that is only mentioned must not satisfy the rule.
+lock_is_checked() {
+  local f
+  for f in $files; do
+    [ -f "$f" ] || continue
+    sed -E 's/(^|[[:space:]])#.*$//' "$f" \
+      | grep -qE -e 'uv (sync|run|export|lock)[^|;&]*--locked' -e 'uv lock[^|;&]*--check([^-[:alnum:]]|$)' \
+        -e 'UV_LOCKED[[:space:]]*[:=]?[[:space:]]*["'\'']?(1|true)' && return 0
+  done
+  return 1
+}
+lock_is_checked || scan uv "uv sync --frozen, and nothing checks the lock (add 'uv lock --check')" 'uv sync[^|;&]*--frozen'
 scan npm "npm install in CI/container, use npm ci" 'npm (install|i)([[:space:]]|$)' '(npm (install|i) .*(-g|--global)|npm ci)'
 scan cargo "cargo build without --locked" 'cargo build' '--locked'
 scan mix "mix deps.get without --check-locked" 'mix deps\.get' '--check-locked'

@@ -324,7 +324,7 @@ holding only that file, with your global excludes file off: yours is not the pro
 missing `.DS_Store` pattern passed only because of it. A lockfile counts only if it is tracked; `poetry.lock`,
 `pdm.lock`, `pylock.toml`, `pnpm-lock.yaml` and `yarn.lock` are accepted alongside the table's `uv.lock` and
 `package-lock.json`. For `go.mod` it requires a committed `go.sum` once there is a `require` line. It scans `.github/workflows`, `.gitlab-ci.yml` and `Containerfile*`/`Dockerfile*` for
-`uv sync` without `--locked` or `--frozen` (`--locked` also fails on a stale lock; `--frozen` does not), `npm install` (use `npm ci`), `cargo build` without `--locked` and
+`uv sync` without `--locked` or `--frozen`, `uv sync --frozen` when nothing in those files checks the lock (`--frozen` does not; add `uv lock --check`), `npm install` (use `npm ci`), `cargo build` without `--locked` and
 `mix deps.get` without `--check-locked`, and for `-mod=mod` in a Go command or in `GOFLAGS`, for the ecosystems that
 have a lockfile. It does **not** read shell scripts the CI calls, other ecosystems, nested Go modules, whether `go.mod`
 and `go.sum` are tidy (`go mod tidy -diff` does that), or a command and its flag split over a backslash-continued line; a flag named

@@ -8,6 +8,12 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- **`check-hygiene.sh` can now fail a project that passed before.** `uv sync --frozen` passes only when a CI file or
+  Containerfile also checks the lock (`uv lock --check`, `--locked`, or `UV_LOCKED`), because `--frozen` installs a stale
+  lock without saying so. Fix: add a `uv lock --check` step to CI.
+
 ## [0.1.57] - 2026-12-08
 
 ### Changed
