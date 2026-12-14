@@ -5,7 +5,6 @@ paginate: true
 footer: © 2026 Georges Martin — AI-Assisted Project Orchestration
 style: |
   .small { font-size: 0.75rem; }
-  .pele { --pele-bg: var(--tl-canvas, #161616); --pele-fg: var(--tl-text, #f4f4f4); --pele-muted: var(--tl-text-muted, #c6c6c6); --pele-line: var(--tl-border, #6f6f6f); --pele-surface: var(--tl-surface, #262626); --pele-surface-alt: var(--tl-surface-raised, #393939); --pele-border: var(--tl-border, #6f6f6f); --pele-accent: var(--tl-accent, #4589ff); }
   .pele svg { width: 100%; max-height: 380px; }
 ---
 

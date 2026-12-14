@@ -8,7 +8,6 @@ style: |
   .flow > div { flex: 1; padding: 0.6rem 0.8rem; border: 2px solid currentColor; font-size: 0.8rem; }
   .flow > .arrow { flex: 0 0 auto; border: 0; align-self: center; padding: 0; font-size: 1.4rem; }
   .small { font-size: 0.75rem; }
-  .pele { --pele-bg: var(--tl-canvas, #161616); --pele-fg: var(--tl-text, #f4f4f4); --pele-muted: var(--tl-text-muted, #c6c6c6); --pele-line: var(--tl-border, #6f6f6f); --pele-surface: var(--tl-surface, #262626); --pele-surface-alt: var(--tl-surface-raised, #393939); --pele-border: var(--tl-border, #6f6f6f); --pele-accent: var(--tl-accent, #4589ff); }
   .pele svg { width: 100%; max-height: 380px; }
 ---
 

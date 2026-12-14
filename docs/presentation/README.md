@@ -45,7 +45,9 @@ Read them in this order, or jump to the one you need.
 
 The decks use the `throughline-dark` Marp theme. A copy of it is in [`theme/`](theme/README.md), so a deck builds
 without the project it came from. A ` ```mermaid ` block in a deck is rendered to SVG by
-[Pele](https://github.com/obsidianmd/pele), which the diagram test already installs. You need `marp` on your
+[Pele](https://github.com/obsidianmd/pele), which the diagram test already installs, and takes its colours and fonts
+from the matching Pele theme in `theme/pele/`, which the build inlines into the deck. A deck's front matter sets no
+diagram colours of its own. You need `marp` on your
 `PATH`, or run `npm ci --ignore-scripts --prefix site` and put `site/node_modules/.bin` on it.
 
 ```bash

@@ -10,6 +10,13 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- Docs: the decks' diagrams now take throughline's Pele theme, `theme/pele/throughline-dark.css`, which
+  `build.mjs` inlines into each deck and selects with a class on each diagram. Until now each of the 13 decks mapped
+  eight of Pele's variables onto the slide theme by hand, and left the font unset: diagram text was drawn in the
+  browser's generic `sans-serif` beside slide text in IBM Plex Sans. It is now IBM Plex Sans, measured in all 13
+  decks; the colours were already throughline's and are unchanged. The theme README records both copies against
+  throughline `v0.1.5`, whose `dist/marp` file is byte-identical to `v0.1.4`'s, and `tests/theme.test.sh` checks every
+  file it records, and fails on a file in `theme/` that it does not.
 - Docs: the decks' `throughline-dark` theme is refreshed to throughline v0.1.4. The copy was v0.1.2's file, and named
   no version, so nothing could say it was behind. The one change is to inverted slides, which now take every colour from
   the light theme: inline code on one measured 1.2:1. None of the decks' inverted slides holds code or a table, so
