@@ -8,6 +8,14 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the decks' `throughline-dark` theme is refreshed to throughline v0.1.4. The copy was v0.1.2's file, and named
+  no version, so nothing could say it was behind. The one change is to inverted slides, which now take every colour from
+  the light theme: inline code on one measured 1.2:1. None of the decks' inverted slides holds code or a table, so
+  none showed it. `docs/presentation/theme/README.md` now records the tag and the file's SHA-256, and
+  `tests/theme.test.sh` checks the copy against both, and against later throughline tags when `THROUGHLINE` is set.
+
 ## [0.1.58] - 2026-12-14
 
 ### Changed

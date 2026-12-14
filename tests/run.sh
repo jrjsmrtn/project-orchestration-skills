@@ -36,5 +36,8 @@ bash "$here/skill-params.test.sh"
 echo "== references.test.sh"
 bash "$here/references.test.sh"
 [ $? -eq 0 ] || fails=$((fails + 1))
+echo "== theme.test.sh"
+bash "$here/theme.test.sh"
+[ $? -eq 0 ] || fails=$((fails + 1))
 echo "suites failed: $fails"
 exit $fails
