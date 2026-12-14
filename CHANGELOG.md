@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.58] - 2026-12-14
+
 ### Changed
 
 - **`check-hygiene.sh` can now fail a project that passed before.** `uv sync --frozen` passes only when a CI file or
