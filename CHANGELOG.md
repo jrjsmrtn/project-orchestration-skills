@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.59] - 2026-12-22
+
 ### Added
 
 - `setup-git-hooks`: a **containers reference**, `references/containers.md`, measured on 2026-12-22 with podman 6.1.4,
