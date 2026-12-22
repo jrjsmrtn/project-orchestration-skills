@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.60] - 2026-12-22
+
 ### Changed
 
 - `setup-git-hooks` references: the Swift, containers and prek CI jobs ran on a GitHub-hosted `ubuntu-latest` runner on 2026-12-22, each green on a clean project and red on a planted fault (a vulnerable `swift-nio-http2` pin, an end-of-life base, an untagged base, an unformatted file, a failing test). The Swift job is now two jobs, because the `swift` image has no `curl` and installing `grype` inside it failed with exit 127; it ran on Linux only, not macOS. Both container-related jobs gain a pinned, checksum-verified `grype` install, and the containers job gains the hadolint step. The prek job is new in `python.md`, and `pip-audit` as a prek hook, unmeasured before, passed on the runner.

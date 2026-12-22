@@ -3,7 +3,7 @@ name: setup-git-hooks
 description: Configure two-stage git hooks (pre-commit + pre-push) for quality automation, with prek, pre-commit or lefthook as the hook manager (prek for Python projects, lefthook otherwise). Use after bootstrap-project and setup-adrs, when adding quality gates to an existing project, or when standardizing quality automation.
 metadata:
   author: "Georges Martin <jrjsmrtn@gmail.com>"
-  version: "0.1.59"
+  version: "0.1.60"
 license: MIT
 ---
 
