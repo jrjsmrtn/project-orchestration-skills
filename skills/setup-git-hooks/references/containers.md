@@ -117,21 +117,29 @@ repos:
 
 `types: [dockerfile]` matched all eight names tried (`Containerfile`, `Dockerfile`, `Dockerfile.dev`, `Containerfile.prod`, `a.Containerfile`, `b.Dockerfile`, `deploy/Dockerfile` and `deploy/web.Containerfile`) and not a `.md` file, so no regex is needed. prek's `entry` has no shell, which is why the command goes through `bash -c` and `$PWD` can expand. Measured with prek 0.6.2: a faulty `Containerfile` refused the push, a clean one passed, and an unreachable podman refused it with `Cannot connect to Podman`.
 
-**On a runner.** None of this ran on a runner.
+**On a runner.** The hooks did not run on a runner; the CI job below did.
 
 ## CI audit job
 
-**Not run on a runner or on Linux.** The commands are the ones measured above; the job around them is unproven. Build the image, export it, scan it with the policy from `setup-container-security`, and apply the end-of-life check. Install `grype` at a pinned version and verify what you fetch, as `harden-github-actions` requires:
+The workflow ran on a GitHub-hosted `ubuntu-latest` runner on 2026-12-22 (podman 5.7.0 was already installed). It was green on a clean project and red on each of two planted faults: an end-of-life base (`alpine:3.14`) at the end-of-life check (exit 1, "base image is end of life"), and an untagged base at hadolint (`DL3006`, exit 1). The whole job took 115 s. `<sha>` is the commit of the tag in the comment, which `harden-github-actions` pins; the `grype` version and checksum are `0.124.0` for Linux amd64, copied from its published `checksums.txt` and checked against the downloaded archive, so change both together. `--failure-threshold warning` is a choice: hadolint's default is `info`.
 
 ```yaml
   scan:
-    runs-on: ubuntu-latest   # unproven: podman must be present on the runner
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@<sha> # v7
+      - uses: actions/checkout@<sha> # v7.0.1
+      - name: hadolint, from its image pinned by the index digest
+        run: podman run --rm -v "$PWD:/work:ro" -w /work ghcr.io/hadolint/hadolint@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569 hadolint --failure-threshold warning Containerfile
       - run: podman build -f Containerfile -t img .
       - run: podman save --format oci-archive -o img.tar img
-      # after a pinned, verified install of grype:
-      - run: |
+      - name: Install grype 0.124.0, pinned and checksum-verified
+        run: |
+          set -eu
+          curl -sSfL -o /tmp/grype.tgz "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz"
+          echo "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe  /tmp/grype.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/grype.tgz -C /usr/local/bin grype
+      - name: Scan, and fail on an end-of-life base
+        run: |
           out=$(grype oci-archive:img.tar 2>&1 >/dev/null); grype oci-archive:img.tar >/dev/null 2>&1 || rc=$?
           echo "$out" | grep -q 'EOL distro' && { echo "base image is end of life"; exit 1; }
           exit "${rc:-0}"
