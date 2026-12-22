@@ -140,13 +140,12 @@ Lint the Dockerfile with hadolint and build scripts with shellcheck, in **both**
 
 ```yaml
 # .lefthook.yml (pre-push)
-lint-dockerfile:
-  glob: "Dockerfile*"
-  run: hadolint {push_files}
 lint-shell:
   glob: "*.sh"
   run: shellcheck {push_files}
 ```
+
+For the Containerfile itself, do **not** use `glob: "Dockerfile*"` with `hadolint {push_files}`: measured 2026-12-22, that glob matches nothing for a file named `Containerfile`, so lefthook printed `no matching files`, exited 0 and the push went through with a faulty file. `setup-git-hooks` `references/containers.md` has a script that finds every container file by name, runs `hadolint` from its pinned image (so nothing is installed on the host) and fails when podman is missing or unreachable.
 
 Prefer **inline, justified waivers** over a blanket `.hadolint.yaml` — they document why each rule is suppressed, at the line it applies to:
 
@@ -176,6 +175,8 @@ ignore:
 ```
 
 Run the scan in CI on image build/PR, plus a weekly `cron` re-scan of the pinned image as a drift backstop.
+
+**This policy passes an end-of-life base.** Measured 2026-12-22 with grype 0.124.0: an `alpine:3.14` image had 161 matches, 18 Critical and 70 High, all with fix-state `unknown` or empty, and the policy above reported `No vulnerabilities found` and exited 0. grype says so only on stderr (`EOL distro … vulnerability data may be incomplete`), `-q` hides it, and it has no option to fail on it. `setup-git-hooks` `references/containers.md` has the check that matches that line.
 
 ### Step 9: HEALTHCHECK
 

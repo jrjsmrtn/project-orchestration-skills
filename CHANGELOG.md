@@ -10,6 +10,17 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Added
 
+- `setup-git-hooks`: a **containers reference**, `references/containers.md`, measured on 2026-12-22 with podman 6.1.4,
+  hadolint 2.17.0 (run from its published image, since the MacPorts port did not build), grype 0.124.0, lefthook and
+  prek. It records: the digest `podman image inspect` shows can be one architecture's manifest, not the multi-arch
+  index; `hadolint` has no shell in its image, defaults to failing on `info`, and a relative `-v .:/work` mount gave
+  it an empty directory; `types: [dockerfile]` in prek matches `Containerfile` and the other names tried; an
+  unreachable podman blocks a push (exit 125). The CI job was **not** run on a runner, and says so.
+- `setup-container-security`: **two measured corrections.** Step 7's `glob: "Dockerfile*"` matches nothing for a file
+  named `Containerfile`, so the lint was skipped and the push went through; the example is replaced by a pointer to a
+  script that finds the files by name. Step 8's fixable-only policy reports an end-of-life base as clean
+  (`alpine:3.14`: 161 matches, 18 Critical, exit 0); the step now says so, and the reference has a check that matches
+  grype's stderr warning.
 - `setup-git-hooks`: a **Swift reference**, `references/swift.md`, with the six required headings, measured on
   2026-12-22 with Swift 6.4.4 on macOS. Findings it records: `swift package init` writes the installed toolchain
   as the floor; `swift format` (the toolchain's own) and SwiftFormat reject each other's output and neither
