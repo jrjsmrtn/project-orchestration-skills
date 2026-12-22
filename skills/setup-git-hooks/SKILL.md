@@ -314,6 +314,7 @@ Facts that belong to one ecosystem live in `references/<ecosystem>.md`, each wit
 | Rust | [references/rust.md](references/rust.md) |
 | Python | [references/python.md](references/python.md) |
 | Node | [references/node.md](references/node.md) |
+| Swift | [references/swift.md](references/swift.md) |
 
 A new ecosystem is a new file plus one row here, and this plugin's `scripts/check-references.sh` fails a row with no file, a file with no row, or a file missing a heading. The multi-language configuration below (Elixir with Rust NIFs) stays here because it belongs to no single ecosystem.
 
@@ -826,7 +827,7 @@ Pre-push hooks are local and bypassable (`git push --no-verify`). For real enfor
 same dependency audit **server-side** in a dedicated CI job — this is what the OpenSSF Scorecard
 `Vulnerabilities` check expects. Add an `audit` job (Elixir shown; mirror for `pip-audit` / `cargo audit`; the Go version follows):
 
-The job is per ecosystem; its YAML is under "CI audit job" in that ecosystem's reference: [Go](references/go.md#ci-audit-job), [Elixir](references/elixir.md#ci-audit-job), [Rust](references/rust.md#ci-audit-job), [Python](references/python.md#ci-audit-job), [Node](references/node.md#ci-audit-job).
+The job is per ecosystem; its YAML is under "CI audit job" in that ecosystem's reference: [Go](references/go.md#ci-audit-job), [Elixir](references/elixir.md#ci-audit-job), [Rust](references/rust.md#ci-audit-job), [Python](references/python.md#ci-audit-job), [Node](references/node.md#ci-audit-job), [Swift](references/swift.md#ci-audit-job) (not yet run on a runner).
 Run it on a schedule too, so newly-disclosed CVEs are caught on branches that aren't seeing commits:
 
 ```yaml

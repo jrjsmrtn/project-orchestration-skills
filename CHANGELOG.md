@@ -8,6 +8,18 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Added
+
+- `setup-git-hooks`: a **Swift reference**, `references/swift.md`, with the six required headings, measured on
+  2026-12-22 with Swift 6.4.4 on macOS. Findings it records: `swift package init` writes the installed toolchain
+  as the floor; `swift format` (the toolchain's own) and SwiftFormat reject each other's output and neither
+  reads `.editorconfig`; `swift format lint` exits 0 on findings without `--strict`; SwiftLint contradicts
+  `swift format` on trailing commas; a plain `swift build` rewrites a stale `Package.resolved` while
+  `--force-resolved-versions` and `--disable-automatic-resolution` exit 1; `grype dir:. --fail-on medium` catches a
+  vulnerable pin (rated Medium, so `--fail-on high` passes it) but finds nothing, with exit 0, when
+  `Package.resolved` is not committed. lefthook and prek configurations were run on real commits and pushes. The CI
+  job was **not** run on a runner, and says so. `setup-adrs` gains a Swift block.
+
 ### Changed
 
 - `setup-git-hooks`: **prek is the preferred hook manager for a Python project**, and for any project that already has a
