@@ -301,6 +301,10 @@ For **Node** projects, expand sections with:
 - the test runner and formatter the project chose
 - dependency audit and lockfile: see `setup-git-hooks` `references/node.md`
 
+For **Swift** projects, expand sections with:
+- `swift test`, with the test framework the project chose
+- formatter, lint choice, dependency audit and frozen resolution: see `setup-git-hooks` `references/swift.md`
+
 For mature/security-sensitive projects, add:
 - Supply Chain Security (SLSA, EEF Ægis, OpenSSF)
 
