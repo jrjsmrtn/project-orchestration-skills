@@ -151,19 +151,32 @@ repos:
 
 Measured with prek 0.6.2 in a fresh clone: `prek validate-config` passed; a staged format fault failed `swift format lint` and was refused; a clean commit passed it; the push ran gitleaks, build, test and grype and went through; with `grype` off `PATH` the push was refused (`Failed to run hook grype`) and the remote did not move.
 
-**On a runner.** None of this ran on a runner.
+**On a runner.** The hooks did not run on a runner; the CI job below did.
 
 ## CI audit job
 
-**Not run on a runner or on Linux.** The commands are the ones measured above; the job around them is unproven. Install `grype` at a pinned version and verify what you fetch, as `harden-github-actions` requires, and use the Swift toolchain you build with, not the floor:
+The workflow ran on a GitHub-hosted `ubuntu-latest` runner on 2026-12-22, on **Linux only** (Swift 6.3.3, `x86_64-unknown-linux-gnu`; `macos-latest` was not tried). It was green on a clean project, and red at the `grype` step (exit 2, Medium advisories) with `swift-nio-http2` 1.27.0 pinned. `<sha>` is the commit of the tag in the comment, which `harden-github-actions` pins. Build in the `swift` container with the toolchain you build with, not the floor. **Audit on the plain runner:** the `swift` image has no `curl`, so installing `grype` inside it failed with exit 127 on the first try. The `grype` version and checksum below are `0.124.0` for Linux amd64, copied from its published `checksums.txt` and checked against the downloaded archive; change both together.
 
 ```yaml
-  audit:
-    runs-on: macos-latest   # unproven: choose the runner that has your toolchain
+  build:
+    runs-on: ubuntu-latest
+    container: swift:6.3   # the toolchain you build with
     steps:
-      - uses: actions/checkout@<sha> # v7
+      - uses: actions/checkout@<sha> # v7.0.1
       - run: swift build --force-resolved-versions
-      - run: grype dir:. --fail-on medium   # after a pinned, verified install of grype
+  audit:
+    runs-on: ubuntu-latest   # not the swift container: it has no curl
+    steps:
+      - uses: actions/checkout@<sha> # v7.0.1
+      - name: Install grype 0.124.0, pinned and checksum-verified
+        run: |
+          set -eu
+          curl -sSfL -o /tmp/grype.tgz "https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz"
+          echo "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe  /tmp/grype.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/grype.tgz -C /usr/local/bin grype
+      - run: grype dir:. --fail-on medium
 ```
+
+The build job took 122 s and the audit job 88 s.
 
 Keep the audit in CI as well as in the hooks: the hook is bypassable, the CI job is not.

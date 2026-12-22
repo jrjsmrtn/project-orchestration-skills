@@ -828,7 +828,7 @@ Pre-push hooks are local and bypassable (`git push --no-verify`). For real enfor
 same dependency audit **server-side** in a dedicated CI job — this is what the OpenSSF Scorecard
 `Vulnerabilities` check expects. Add an `audit` job (Elixir shown; mirror for `pip-audit` / `cargo audit`; the Go version follows):
 
-The job is per ecosystem; its YAML is under "CI audit job" in that ecosystem's reference: [Go](references/go.md#ci-audit-job), [Elixir](references/elixir.md#ci-audit-job), [Rust](references/rust.md#ci-audit-job), [Python](references/python.md#ci-audit-job), [Node](references/node.md#ci-audit-job), [Swift](references/swift.md#ci-audit-job) and [Containers](references/containers.md#ci-audit-job) (neither yet run on a runner).
+The job is per ecosystem; its YAML is under "CI audit job" in that ecosystem's reference: [Go](references/go.md#ci-audit-job), [Elixir](references/elixir.md#ci-audit-job), [Rust](references/rust.md#ci-audit-job), [Python](references/python.md#ci-audit-job), [Node](references/node.md#ci-audit-job), [Swift](references/swift.md#ci-audit-job) and [Containers](references/containers.md#ci-audit-job) (both ran on `ubuntu-latest`; Swift on Linux only), and [Python's prek job](references/python.md#prek).
 Run it on a schedule too, so newly-disclosed CVEs are caught on branches that aren't seeing commits:
 
 ```yaml

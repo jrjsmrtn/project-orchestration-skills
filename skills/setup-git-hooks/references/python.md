@@ -1,5 +1,5 @@
 ---
-last-reviewed: 2026-12-07
+last-reviewed: 2026-12-22
 sources:
   - https://docs.astral.sh/uv/concepts/projects/sync/
   - https://docs.astral.sh/ruff/formatter/
@@ -195,11 +195,23 @@ and **prek 0.6.2** (PyPI, released 2026-12-21, MIT), against `pre-commit` 4.7.0 
   `# frozen:` comment, and writes nothing. It also moves the pin: `ruff-pre-commit` went from `v0.17.6` to `v0.17.8`.
   Whether to freeze is the project's decision; the block above keeps tags.
 
-**Not measured:** `pip-audit` as a prek hook (it aborted in the scratch environment while building its own temporary
-environment, so the hook was skipped with `SKIP`); git older than 2.54 with prek 0.6.2, whose config-based
+**Not measured:** git older than 2.54 with prek 0.6.2, whose config-based
 registration its README ties to 2.54 or later, so after installing on an older git, plant a fault and confirm the hook fires;
-prek's own `prek.toml` and `[tool.prek]` formats; workspace mode; Windows; the pre-push file set; and a CI job
-(the `CI audit job` below does not run prek).
+prek's own `prek.toml` and `[tool.prek]` formats; workspace mode; Windows; and the pre-push file set.
+
+**On a runner.** `pip-audit` aborted as a prek hook in the local scratch environment, where it was skipped with `SKIP`; it passed in the pre-push stage on the runner below. The job ran on a GitHub-hosted `ubuntu-latest` runner on 2026-12-22 with prek 0.6.2: green on a clean project (67 s), red at the commit stage with an unformatted file (`ruff-format` modified it, exit 1), and red at the pre-push stage with a failing test (pytest, exit 1). The hooks that run from the project's environment need `.venv/bin` on `PATH` for the pre-push step. `<sha>` is the commit of the tag in the comment, which `harden-github-actions` pins.
+
+```yaml
+  hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@<sha> # v7.0.1
+      - uses: astral-sh/setup-uv@<sha> # v10.4.2
+      - run: uv tool install prek==0.6.2
+      - run: uv sync --locked
+      - run: prek run --all-files
+      - run: PATH="$PWD/.venv/bin:$PATH" prek run --stage pre-push --all-files
+```
 
 ## CI audit job
 
