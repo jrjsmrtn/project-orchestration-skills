@@ -1,6 +1,6 @@
 ---
 name: setup-git-hooks
-description: Configure two-stage git hooks (pre-commit + pre-push) for quality automation, with either pre-commit or lefthook as the hook manager. Use after bootstrap-project and setup-adrs, when adding quality gates to an existing project, or when standardizing quality automation.
+description: Configure two-stage git hooks (pre-commit + pre-push) for quality automation, with prek, pre-commit or lefthook as the hook manager (prek for Python projects, lefthook otherwise). Use after bootstrap-project and setup-adrs, when adding quality gates to an existing project, or when standardizing quality automation.
 metadata:
   author: "Georges Martin <jrjsmrtn@gmail.com>"
   version: "0.1.58"
@@ -9,7 +9,7 @@ license: MIT
 
 # Setup Git Hooks
 
-Configure two-stage git hooks — fast checks on commit, thorough checks on push — using either `pre-commit` or `lefthook` as the hook manager.
+Configure two-stage git hooks — fast checks on commit, thorough checks on push — using `prek`, `pre-commit` or `lefthook` as the hook manager.
 
 ## When to Use
 
@@ -264,7 +264,25 @@ a pattern is missing, and when `.env.example` is ignored because the `!.env.exam
 
 ### Step 4: Install Hook Framework
 
-**Preferred: lefthook** (fast, no Python dependency, parallel execution):
+**Which one.** A **Python project**, or any project that already has a `.pre-commit-config.yaml`: use
+**prek**. Everything else: use **lefthook**. `pre-commit` itself stays valid, and prek reads the same file, so
+moving between them changes the command and not the configuration. Keep the file named
+`.pre-commit-config.yaml` even under prek: `validate-quality-config`, `check-bootstrap` and
+`check-containerfile` look for that name or for a lefthook file, and none of them looks for `prek.toml`.
+
+**prek** (a single Rust binary that reads `.pre-commit-config.yaml`):
+
+```bash
+uv tool install prek==0.6.2     # pin the version you tested; pipx install prek==0.6.2 works too
+prek --version
+prek install -t pre-commit -t pre-push
+```
+
+MacPorts has a `prek` port, but it carried 0.5.10 on 2026-12-22 while 0.6.2 was current, so prefer
+the `uv` install where the difference matters. What was measured, and what was not, is in
+`references/python.md` under *prek*.
+
+**lefthook** (fast, no Python dependency, parallel execution):
 
 ```bash
 # macOS
@@ -274,7 +292,7 @@ port install lefthook  # or: brew install lefthook
 lefthook version
 ```
 
-**Alternative: pre-commit** (Python-based, wider ecosystem of third-party hooks):
+**pre-commit** (the original Python framework, with the same configuration as prek):
 
 ```bash
 pipx install pre-commit
@@ -618,7 +636,9 @@ git push R1 HEAD && git push R2 HEAD    # both must run the gate
 ```
 
 **Applies to lefthook only.** `pre-commit` (the framework) runs `stages: [pre-push]` hooks
-per invocation and does not derive files from `@{push}`.
+per invocation and does not derive files from `@{push}`. For prek, a failing test and a missing tool
+each blocked a real push (`references/python.md`); whether its pre-push file set differs from
+`pre-commit`'s was not measured.
 
 #### Enforcing the DCO: a `commit-msg` gate that rejects
 

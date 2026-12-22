@@ -10,6 +10,16 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ### Changed
 
+- `setup-git-hooks`: **prek is the preferred hook manager for a Python project**, and for any project that already has a
+  `.pre-commit-config.yaml`; lefthook stays preferred for everything else, and `pre-commit` stays valid. prek
+  reads the same file, so the five pre-commit blocks in the references did not change, and the three scripts that
+  look for a hook configuration (`validate-quality-config`, `check-bootstrap`, `check-containerfile`) need nothing
+  new. `references/python.md` gains a *prek* section of measurements from 2026-12-22 on prek 0.5.10 and 0.6.2
+  (a planted format fault, a fabricated token, a failing test at pre-push and a missing tool each stopped the
+  stage; `core.hooksPath` is refused by `pre-commit` and handled by prek) and a list of what was **not** measured,
+  among them git older than 2.54 under prek 0.6.2, `prek.toml`, workspace mode and a CI job. The MacPorts `prek`
+  port carried 0.5.10 while 0.6.2 was current, so the install step uses `uv tool install prek==0.6.2`.
+
 - Docs: the decks' diagrams now take throughline's Pele theme, `theme/pele/throughline-dark.css`, which
   `build.mjs` inlines into each deck and selects with a class on each diagram. Until now each of the 13 decks mapped
   eight of Pele's variables onto the slide theme by hand, and left the font unset: diagram text was drawn in the
