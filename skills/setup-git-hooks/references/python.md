@@ -8,6 +8,8 @@ sources:
   - https://github.com/astral-sh/ruff-pre-commit
   - https://github.com/pre-commit/pre-commit-hooks
   - https://github.com/gitleaks/gitleaks
+  - https://github.com/j178/prek
+  - https://prek.j178.dev/
 ---
 
 # Python Quality Reference
@@ -110,6 +112,8 @@ pre-push:
 
 ### pre-commit framework
 
+This block is the configuration for **prek** as well: see *prek* below, which is the preferred runner for a Python project.
+
 Corrected: the ruff pin was `v0.1.9`; it is now `v0.17.6`, the current tag, and the hook id `ruff` (kept upstream only as a "legacy alias") is `ruff-check`. `pip-audit` became `pip-audit .`. The other two `rev:` values were already current: `pre-commit-hooks` v6.0.0 and `gitleaks` v8.30.1 are the newest tags (`git ls-remote`, 2026-12-07), and every hook id below exists at its tag. `pre-commit validate-config` accepts the file and rejects a malformed one. `pre-commit run --all-files` failed `ruff format` on `x=1` (it also rewrites the file, so the commit stops once and passes on the second try) and passed on `x = 1`; `--hook-stage pre-push` failed `pip-audit` on a planted pin.
 
 ```yaml
@@ -163,6 +167,39 @@ repos:
 ```
 
 **Both configurations on a runner.** They ran on `ubuntu-latest` on 2026-12-08 (lefthook 2.3.2, pre-commit 4.7.0, gitleaks 8.30.1, dprint 0.66.2), on a small project with Python 3.14: both stages passed on the clean tree, and a planted format fault failed the pre-commit stage, a failing test failed the pre-push stage and a staged fake token failed `gitleaks`. No fault was planted for `ruff check`, `mypy`, `pip-audit` or `dprint check` in this run.
+
+### prek
+
+prek runs the `.pre-commit-config.yaml` block above unchanged. Measured on 2026-12-22 in a scratch Python
+project outside any repository, with the block taken from this file and **prek 0.5.10** (the MacPorts port)
+and **prek 0.6.2** (PyPI, released 2026-12-21, MIT), against `pre-commit` 4.7.0 for the comparisons.
+
+| Case | Result |
+|---|---|
+| `prek validate-config` on the Elixir, Node, Python and Rust blocks of these references | exit 0 for all four, in both prek versions. Go has no block. A config with `repos: not-a-list`, and one with an unknown `language:`, exit 1, so the check can fail |
+| clean tree, commit stage | all hooks pass |
+| planted format fault, staged | `ruff format` fails with "files were modified", exit 1, and no commit is made; `pre-commit` gives the same |
+| fabricated token, staged | `gitleaks` fails, exit 1; `pre-commit` gives the same |
+| push with a failing test, `stages: [pre-push]` installed | the push is refused (0.5.10 and 0.6.2); under 0.5.10 the bare remote was checked and held the same commits as before |
+| a `language: system` hook whose tool is off `PATH` (`mypy`) | prek exits **2** with `Failed to run hook` and the push is refused; `pre-commit` exits 1 with the hook `Failed`. **Neither passes silently**, which is the rule `SKILL.md` sets for a gate whose tool is missing |
+| `core.hooksPath` set, then install | `pre-commit install` (4.6.2) refuses (`Cowardly refusing to install hooks with core.hooksPath set`, exit 1). prek 0.5.10 installs into that path. prek 0.6.2 registers the hooks in git config instead, and they fired under both Apple git 2.54.0 and MacPorts git 2.56.1, with and without `core.hooksPath` |
+| a fresh `PREK_HOME`, with neither `uv` nor `pre-commit` on `PATH` | `prek run --all-files` passed 8 hooks and the cache came to 96 MB |
+
+**Differences to know about.**
+
+- Install the stages you use with `prek install -t pre-commit -t pre-push`. 0.5.10 also honoured
+  `default_install_hook_types` in the config; with 0.6.2 that was not exercised, because its registration is not a file in `.git/hooks`.
+- `SKIP=hook-id` in the environment works in both runners. `--skip` and `--stage` are prek flags; `pre-commit`
+  spells the stage `--hook-stage` and has no `--skip`.
+- `prek update --freeze --dry-run` lists each repository's new revision as a commit SHA, with the tag kept as a
+  `# frozen:` comment, and writes nothing. It also moves the pin: `ruff-pre-commit` went from `v0.17.6` to `v0.17.8`.
+  Whether to freeze is the project's decision; the block above keeps tags.
+
+**Not measured:** `pip-audit` as a prek hook (it aborted in the scratch environment while building its own temporary
+environment, so the hook was skipped with `SKIP`); git older than 2.54 with prek 0.6.2, whose config-based
+registration its README ties to 2.54 or later, so after installing on an older git, plant a fault and confirm the hook fires;
+prek's own `prek.toml` and `[tool.prek]` formats; workspace mode; Windows; the pre-push file set; and a CI job
+(the `CI audit job` below does not run prek).
 
 ## CI audit job
 
