@@ -8,6 +8,8 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+## [0.1.61] - 2026-12-27
+
 ### Fixed
 
 - **`check-containerfile.sh` no longer passes a hadolint hook that skips the container files.** It decided that hadolint
