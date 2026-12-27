@@ -206,7 +206,7 @@ For projects that publish the image: attach the SBOM as a release asset and sign
 - [ ] `USER` drops privileges before `CMD` (or the root exception is ADR-documented)
 - [ ] Fetched `.deb`/binaries sha256-verified; source builds git-tag-pinned; no `curl | sh`
 - [ ] `.dockerignore` / `.containerignore` excludes `.git`, secrets, tests
-- [ ] hadolint + shellcheck in pre-push + CI (inline justified ignores)
+- [ ] hadolint + shellcheck in pre-push + CI (inline justified ignores); the hadolint hook's filter covers every container file name present — `scripts/check-containerfile.sh` fails a `glob:` or `files:` that skips one
 - [ ] `.grype.yaml` (fixable-only policy) + grype scan in CI + weekly re-scan
 - [ ] syft SBOM (SPDX + CycloneDX)
 - [ ] `HEALTHCHECK`
