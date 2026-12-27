@@ -160,11 +160,19 @@ Per file (instructions are read as logical lines, backslash continuations joined
               or sit under a comment line `# unverified-ok: <reason>`; `apt-get install` needs
               --no-install-recommends
 Per repository: a .dockerignore or .containerignore (beside the file or at the root) that excludes .git
-  and .env; hadolint named in lefthook.yml, .pre-commit-config.yaml or a CI file; .grype.yaml present and
-  grype named in a CI file; a docker ecosystem in .github/dependabot.yml when that file exists.
+  and .env; hadolint named (outside a comment) in lefthook.yml, .pre-commit-config.yaml or a CI file;
+  .grype.yaml present and grype named in a CI file; a docker ecosystem in .github/dependabot.yml when that
+  file exists. A hook that names hadolint must also COVER the container files present: a lefthook `glob:` or a
+  pre-commit `files:` regex that matches none of a file is a FAIL (`glob: "Dockerfile*"` skips a Containerfile,
+  and lefthook then prints "no matching files", exits 0 and lets the push through). `types: [dockerfile]`
+  alone restricts nothing (it matches every container file name), but pre-commit applies `files:` as well, so
+  a `files:` that misses a file still fails. A lefthook script under .lefthook/ must name Containerfile
+  and/or Dockerfile for each kind of file present.
 Not checked: that a digest is the multi-arch INDEX rather than a per-arch manifest (needs the registry:
   skopeo inspect --raw docker://IMAGE@DIGEST must say application/vnd.oci.image.index.v1+json), the
-  scan itself, SBOM contents, HEALTHCHECK, and what an ENTRYPOINT does after start.
+  scan itself, SBOM contents, HEALTHCHECK, and what an ENTRYPOINT does after start. Also not checked: a
+  hadolint named only in a CI file (its file arguments are not read), a hook whose filter is not a
+  `glob:`, a `files:` or a lefthook script, and what a script does beyond naming the file kinds.
 ```
 
 ## `check-hygiene.sh`

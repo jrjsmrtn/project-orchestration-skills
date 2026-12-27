@@ -8,6 +8,20 @@ During development the patch level is bumped per change (`0.1.x`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`check-containerfile.sh` no longer passes a hadolint hook that skips the container files.** It decided that hadolint
+  was wired by grepping for the word in a hook or CI file, so the `glob: "Dockerfile*"` example that `setup-container-security`
+  used to carry (it matches nothing for a file named `Containerfile`, so lefthook printed "no matching files", exited 0 and
+  the push went through) passed it, as did a mention in a comment. It now ignores comments, reads the `glob:` of a lefthook
+  hook and the `files:` regex of a pre-commit hook that names hadolint, and fails when either matches none of the container
+  files present, even when a CI file also names hadolint. A lefthook script under `.lefthook/` must name `Containerfile` or
+  `Dockerfile` for each kind of file present. `types: [dockerfile]` alone restricts nothing. 20 new test cases (44 to 64); seven
+  single-defect mutants of the script each turn at least one red, and the suite passes under the bash 3.2 and BSD tools macOS ships.
+  The configurations in the containers reference pass. **A project that copied the old Step 7 example now fails this check,
+  which is the point; `references/containers.md` has the replacement.** Not checked: a hadolint named only in a CI file
+  (its file arguments are not read) and a hook whose filter is none of those.
+
 ## [0.1.60] - 2026-12-22
 
 ### Changed
