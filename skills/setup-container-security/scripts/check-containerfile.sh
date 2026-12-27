@@ -26,7 +26,8 @@
 #   skopeo inspect --raw docker://IMAGE@DIGEST must say application/vnd.oci.image.index.v1+json), the
 #   scan itself, SBOM contents, HEALTHCHECK, and what an ENTRYPOINT does after start. Also not checked: a
 #   hadolint named only in a CI file (its file arguments are not read), a hook whose filter is not a
-#   `glob:`, a `files:` or a lefthook script, and what a script does beyond naming the file kinds.
+#   `glob:`, a `files:` or a lefthook script, a hook's `root:` and `exclude:`, and what a script does beyond naming the
+#   file kinds.
 set -u
 fail=0
 ok() { echo "ok    $*"; }
@@ -77,8 +78,26 @@ hadolint_blocks() { # print every block that names hadolint outside a comment, e
       }
     }' "$1"
 }
-glob_regex() { # a lefthook glob as an anchored extended regex
-  printf '^%s$' "$(printf '%s' "$1" | sed -E 's/\./\\./g; s/\*\*\//@S@/g; s/\*\*/@@/g; s/\*/[^\/]*/g; s/\?/[^\/]/g; s/@S@/(.*\/)?/g; s/@@/.*/g; s/\{/(/g; s/\}/)/g; s/,/|/g')"
+# Measured against lefthook 2.3.3 (2026-12-27), whose default matcher is not shell globbing: `*` crosses `/`,
+# `**/` demands a directory (so `**/Containerfile*` skips a root Containerfile), `?` is any one character,
+# a comma means "or" only inside {braces}, and the glob is matched against the whole repo-relative path, so
+# `Dockerfile*` skips docker/Dockerfile. `glob_matcher: doublestar` flips `*`, `**/` and `?` to the usual rules.
+glob_regex() { # $1 lefthook glob, $2 matcher (doublestar or anything else): an anchored extended regex
+  awk -v m="$2" -v s="$1" 'BEGIN { out = ""; depth = 0; n = length(s); ds = (m == "doublestar")
+    for (i = 1; i <= n; i++) {
+      c = substr(s, i, 1)
+      if (c == "*") {
+        if (substr(s, i, 2) == "**") {
+          if (substr(s, i + 2, 1) == "/") { out = out (ds ? "(.*/)?" : ".*/"); i += 2 } else { out = out ".*"; i += 1 }
+        } else out = out (ds ? "[^/]*" : ".*")
+      } else if (c == "?") out = out (ds ? "[^/]" : ".")
+      else if (c == "{") { depth++; out = out "(" }
+      else if (c == "}") { if (depth > 0) { depth--; out = out ")" } else out = out "\\}" }
+      else if (c == "," && depth > 0) out = out "|"
+      else if (index(".+()|^$\\", c)) out = out "\\" c
+      else out = out c
+    }
+    printf "^%s$\n", out }'
 }
 glob_values() { # the glob: value(s) of a block, one per line, raw
   printf '%s' "$1" | awk '
@@ -86,7 +105,8 @@ glob_values() { # the glob: value(s) of a block, one per line, raw
     want { if ($0 ~ /^[[:space:]]*-[[:space:]]/) { s = $0; sub(/^[[:space:]]*-[[:space:]]*/, "", s); print s; next } exit }'
 }
 judge_block() { # $1 hook file, $2 block text; marks a FAIL when the hook leaves a container file out
-  local h=$1 b=$2 raw g gre f base fre need sc covered miss=""
+  local h=$1 b=$2 raw g gre f fre need sc covered miss="" gm=gobwas
+  grep -qE '^glob_matcher:[[:space:]]*["'"'"']?doublestar' "$h" && gm=doublestar
   raw=$(glob_values "$b")
   if [ -n "$raw" ]; then
     globs=""
@@ -97,13 +117,11 @@ judge_block() { # $1 hook file, $2 block text; marks a FAIL when the hook leaves
       globs="$globs$g"$'\n'
     done <<<"$raw"
     for f in $files; do
-      base=${f##*/}
       covered=0
       while IFS= read -r g; do
         [ -n "$g" ] || continue
-        gre=$(glob_regex "$g")
-        case "$g" in */*) tgt=$f ;; *) tgt=$base ;; esac
-        printf '%s' "$tgt" | grep -qE "$gre" && covered=1
+        gre=$(glob_regex "$g" "$gm")
+        printf '%s' "$f" | grep -qE "$gre" && covered=1
       done <<<"$globs"
       [ "$covered" -eq 1 ] || miss="$miss $f"
     done

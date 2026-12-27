@@ -15,12 +15,16 @@ During development the patch level is bumped per change (`0.1.x`).
   used to carry (it matches nothing for a file named `Containerfile`, so lefthook printed "no matching files", exited 0 and
   the push went through) passed it, as did a mention in a comment. It now ignores comments, reads the `glob:` of a lefthook
   hook and the `files:` regex of a pre-commit hook that names hadolint, and fails when either matches none of the container
-  files present, even when a CI file also names hadolint. A lefthook script under `.lefthook/` must name `Containerfile` or
-  `Dockerfile` for each kind of file present. `types: [dockerfile]` alone restricts nothing. 20 new test cases (44 to 64); seven
-  single-defect mutants of the script each turn at least one red, and the suite passes under the bash 3.2 and BSD tools macOS ships.
-  The configurations in the containers reference pass. **A project that copied the old Step 7 example now fails this check,
-  which is the point; `references/containers.md` has the replacement.** Not checked: a hadolint named only in a CI file
-  (its file arguments are not read) and a hook whose filter is none of those.
+  files present, even when a CI file also names hadolint. A `glob:` is read the way lefthook 2.3.3 reads it, measured
+  rather than assumed: it is matched against the whole path, so `Dockerfile*` skips `docker/Dockerfile`; `*` crosses `/`;
+  `**/` demands a directory, so `**/Containerfile*` skips a root `Containerfile`; a comma means "or" only inside braces;
+  and `glob_matcher: doublestar` switches to the usual rules. A lefthook script under `.lefthook/` must name `Containerfile`
+  or `Dockerfile` for each kind of file present. `types: [dockerfile]` alone restricts nothing. 27 new test cases (44 to 71);
+  five single-defect mutants of the glob matching each turn at least one case red, and this suite passes under the bash 3.2
+  and BSD tools macOS ships. The configurations in the containers reference pass. **A project that copied the old Step 7
+  example now fails this check, which is the point; `references/containers.md` has the replacement.** Not checked: a hadolint
+  named only in a CI file (its file arguments are not read), a hook's `root:` and `exclude:`, and a hook whose filter is none
+  of those.
 
 ## [0.1.60] - 2026-12-22
 

@@ -173,7 +173,64 @@ pre-push:
       glob: "**/Containerfile*"
       run: hadolint {push_files}
 Y
-t "a glob with a slash is matched against the path" 0 '!FAIL' $K
+# lefthook 2.3.3, measured 2026-12-27: `**/` demands a directory, so this skips a root Containerfile
+ctr; t "**/Containerfile* skips a Containerfile at the root" 1 'matches none of: Containerfile' $K; unctr
+sub() { mkdir -p docker; mv Dockerfile docker/Dockerfile; }   # the project's file is docker/Dockerfile
+unsub() { rm -rf docker; cp "$T.Dockerfile.good" Dockerfile; }
+sub; mv docker/Dockerfile docker/Containerfile; t "**/Containerfile* covers docker/Containerfile" 0 '!FAIL' $K; unsub
+# a glob without a slash is matched against the whole path, not the file name
+lh <<'Y'
+pre-push:
+  commands:
+    lint:
+      glob: "Dockerfile*"
+      run: hadolint {push_files}
+Y
+sub; t "Dockerfile* skips docker/Dockerfile" 1 'matches none of: docker/Dockerfile' $K; unsub
+lh <<'Y'
+pre-push:
+  commands:
+    lint:
+      glob: "*Dockerfile*"
+      run: hadolint {push_files}
+Y
+sub; t "*Dockerfile* crosses a slash by default" 0 '!FAIL' $K; unsub
+lh <<'Y'
+glob_matcher: doublestar
+pre-push:
+  commands:
+    lint:
+      glob: "*Dockerfile*"
+      run: hadolint {push_files}
+Y
+sub; t "glob_matcher: doublestar stops * at a slash" 1 'matches none of: docker/Dockerfile' $K; unsub
+lh <<'Y'
+glob_matcher: doublestar
+pre-push:
+  commands:
+    lint:
+      glob: "**/Dockerfile*"
+      run: hadolint {push_files}
+Y
+t "glob_matcher: doublestar lets **/ match the root" 0 '!FAIL' $K
+# a comma means "or" only inside braces; outside them it is a literal character
+lh <<'Y'
+pre-push:
+  commands:
+    lint:
+      glob: "Containerfile,Dockerfile"
+      run: hadolint {push_files}
+Y
+t "a comma outside braces is literal" 1 'matches none of: Dockerfile' $K
+lh <<'Y'
+pre-push:
+  commands:
+    lint:
+      glob: "{Containerfile,Dockerfile}"
+      run: hadolint {push_files}
+Y
+t "a comma inside braces means or" 0 '!FAIL' $K
+ctr   # the tests below run, as before, with the project's file named Containerfile
 lh <<'Y'
 pre-push:
   jobs:

@@ -172,7 +172,8 @@ Not checked: that a digest is the multi-arch INDEX rather than a per-arch manife
   skopeo inspect --raw docker://IMAGE@DIGEST must say application/vnd.oci.image.index.v1+json), the
   scan itself, SBOM contents, HEALTHCHECK, and what an ENTRYPOINT does after start. Also not checked: a
   hadolint named only in a CI file (its file arguments are not read), a hook whose filter is not a
-  `glob:`, a `files:` or a lefthook script, and what a script does beyond naming the file kinds.
+  `glob:`, a `files:` or a lefthook script, a hook's `root:` and `exclude:`, and what a script does beyond naming the
+  file kinds.
 ```
 
 ## `check-hygiene.sh`
